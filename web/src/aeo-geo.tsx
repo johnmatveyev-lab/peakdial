@@ -76,8 +76,15 @@ function AEOGEOPage() {
 
   const [bizName, setBizName] = useState('');
   const [bizEmail, setBizEmail] = useState('');
-  const [bizTier, setBizTier] = useState('Peak Full Submission ($299 one-time)');
-  const [submitted, setSubmitted] = useState(false);
+  const [bizTier, setBizTier] = useState<'starter' | 'peak' | 'monthly'>('peak');
+  const [checkoutBusy, setCheckoutBusy] = useState(false);
+  const [checkoutMsg, setCheckoutMsg] = useState(() => {
+    if (typeof window === 'undefined') return '';
+    const q = new URLSearchParams(window.location.search).get('checkout');
+    if (q === 'success') return 'Payment confirmed! Your Agentic AI business submission is now in priority processing.';
+    if (q === 'canceled') return 'Checkout canceled — you can resume whenever you are ready.';
+    return '';
+  });
 
   async function runScan(e: FormEvent) {
     e.preventDefault();
@@ -113,10 +120,34 @@ function AEOGEOPage() {
     window.setTimeout(() => setCopiedShare(false), 1800);
   }
 
-  function handleIntake(e: FormEvent) {
+  async function handleIntake(e: FormEvent) {
     e.preventDefault();
     if (!bizName.trim() || !bizEmail.trim()) return;
-    setSubmitted(true);
+    setCheckoutBusy(true);
+    setCheckoutMsg('');
+    try {
+      const res = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tierId: bizTier,
+          businessName: bizName.trim(),
+          domain: report.domain,
+          email: bizEmail.trim(),
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Checkout failed');
+      if (data.url) {
+        window.location.href = data.url;
+        return;
+      }
+      setCheckoutMsg(data.message || `Submission queued for ${bizName} (${report.domain}).`);
+    } catch (err) {
+      setCheckoutMsg((err as Error).message);
+    } finally {
+      setCheckoutBusy(false);
+    }
   }
 
   const ink = colors[report.rating];
@@ -278,39 +309,41 @@ function AEOGEOPage() {
               <div className="intake-card">
                 <h3>Boost {report.domain} to Peak</h3>
                 <p>Lock in your done-for-you Agentic AI submission &amp; GEO optimization package.</p>
-                {submitted ? (
-                  <div className="intake-ok">
-                    Submitted! We&apos;ve queued <strong>{bizName}</strong> ({report.domain}) under <strong>{bizTier}</strong>{' '}
-                    and sent confirmation steps to <strong>{bizEmail}</strong>.
+                {checkoutMsg && (
+                  <div className="intake-ok" style={{ marginBottom: 4 }}>
+                    {checkoutMsg}
                   </div>
-                ) : (
-                  <form onSubmit={handleIntake} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                    <input
-                      type="text"
-                      required
-                      value={bizName}
-                      onChange={(e) => setBizName(e.target.value)}
-                      placeholder="Business Name"
-                      aria-label="Business Name"
-                    />
-                    <input
-                      type="email"
-                      required
-                      value={bizEmail}
-                      onChange={(e) => setBizEmail(e.target.value)}
-                      placeholder="you@company.com"
-                      aria-label="Work Email"
-                    />
-                    <select value={bizTier} onChange={(e) => setBizTier(e.target.value)} aria-label="Package">
-                      <option>Starter AEO Pack — llms.txt + JSON-LD ($99 one-time)</option>
-                      <option>Peak Full Submission ($299 one-time)</option>
-                      <option>Ongoing Monthly GEO &amp; Citation Tracking ($149/mo)</option>
-                    </select>
-                    <button type="submit" className="intake-btn">
-                      <RocketLaunch weight="fill" /> Submit My Business to Agentic AI
-                    </button>
-                  </form>
                 )}
+                <form onSubmit={handleIntake} style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                  <input
+                    type="text"
+                    required
+                    value={bizName}
+                    onChange={(e) => setBizName(e.target.value)}
+                    placeholder="Business Name"
+                    aria-label="Business Name"
+                  />
+                  <input
+                    type="email"
+                    required
+                    value={bizEmail}
+                    onChange={(e) => setBizEmail(e.target.value)}
+                    placeholder="you@company.com"
+                    aria-label="Work Email"
+                  />
+                  <select
+                    value={bizTier}
+                    onChange={(e) => setBizTier(e.target.value as 'starter' | 'peak' | 'monthly')}
+                    aria-label="Package"
+                  >
+                    <option value="starter">Starter AEO Pack — llms.txt + JSON-LD ($99 one-time)</option>
+                    <option value="peak">Peak Full Agentic AI Submission ($299 one-time)</option>
+                    <option value="monthly">Ongoing Monthly GEO &amp; Citation Tracking ($149/mo)</option>
+                  </select>
+                  <button type="submit" className="intake-btn" disabled={checkoutBusy}>
+                    <RocketLaunch weight="fill" /> {checkoutBusy ? 'Opening Stripe Checkout…' : 'Continue to Stripe Checkout'}
+                  </button>
+                </form>
               </div>
             </div>
           </div>
