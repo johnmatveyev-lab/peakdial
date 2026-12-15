@@ -1,6 +1,6 @@
 import {createRoot} from 'react-dom/client';
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
-import {AppleLogo,DeviceMobile,Laptop,ArrowUpRight,Play,HandPointing,Cpu,Memory,HardDrive,Speedometer,Plus,Minus,ArrowUp,X,Pause,Sparkle,GlobeHemisphereWest,Robot,ChartBar,Lightning,ShieldCheck} from '@phosphor-icons/react';
+import {AppleLogo,DeviceMobile,Laptop,ArrowUpRight,Play,HandPointing,Cpu,Memory,HardDrive,Speedometer,Plus,Minus,X,Pause,Sparkle,GlobeHemisphereWest,Robot,ChartBar,Lightning,ShieldCheck} from '@phosphor-icons/react';
 import icon from './assets/icon.png';
 import {HUD} from './Instrument';
 import {ScrollDialShowcase} from './Dial3D';
@@ -8,6 +8,7 @@ import {LiquidGlassFilters} from './LiquidGlassFilters';
 import {GlassTilt,useReveal,useScrollDepthArrival} from './motion';
 import {LINKS} from './links';
 import {modes,workloads,type Mode} from './model';
+import {SiteNav,SiteFooter} from './SiteChrome';
 import './site.css';
 
 type GlassMode='clear'|'frosted'|'blur';
@@ -28,8 +29,6 @@ const questions=[
  ['How is the score calculated?','CPU headroom counts for 40% of the score, memory for 35%, system load for 15%, and storage for 10%. Scores from 85 to 100 are Peak, 65–84 are Good, 40–64 are Busy, and anything below 40 is Slow.'],
  ['Does the demo read my Mac?','No. The demo plays sample workloads. Even the burst test uses example results. The native Mac and iOS apps take live readings locally on-device with zero network connections.']
 ];
-
-function Brand(){return <a className="brand" href="#overview"><img width="44" height="44" src={icon} alt=""/>PeakMaxx</a>}
 
 function GlassSwitch({mode,onChange}:{mode:GlassMode;onChange:(m:GlassMode)=>void}){
  return <div className="glass-switch" role="radiogroup" aria-label="Glass surface style">
@@ -313,31 +312,7 @@ function Page(){
   <main>
    <section id="overview" ref={trackRef} className="summit-track">
     <div className="summit">
-     <header className="wrap">
-      <div className="nav-shell">
-       <Brand/>
-       <nav className="nav-links" aria-label="Main navigation">
-        <a href="#overview" className="nav-active">Overview</a>
-        <a href="#suite">Features</a>
-        <a href="#ratings">Ratings</a>
-        <a href="#gauges">Gauges</a>
-        <a href="#faq">FAQ</a>
-        <a href="/ai-scan">AI Scan</a>
-       </nav>
-       <div className="nav-actions">
-        <span className="nav-os-badge">
-         <i aria-hidden="true"/>
-         <span><strong>macOS 13+</strong><small>Apple Silicon Native</small></span>
-        </span>
-        <a className="nav-dl-white" href={LINKS.macUrl} target="_blank" rel="noopener noreferrer">
-         <AppleLogo weight="fill"/>Download Free
-        </a>
-        <a className="nav-store-pill" href={LINKS.macUrl} target="_blank" rel="noopener noreferrer">
-         Mac App Store
-        </a>
-       </div>
-      </div>
-     </header>
+     <SiteNav active="home"/>
      <div className="hero wrap">
       <div className="copy">
        <div className="hero-kicker">
@@ -519,21 +494,7 @@ function Page(){
     </div>
    </section>
   </main>
-  <footer className="site-footer wrap">
-   <div className="footer-shell glass-surface">
-    <Brand/>
-    <nav className="footer-nav" aria-label="Footer">
-     <a href="/ai-scan">AI Scan</a>
-     <a href="/audit">Website Audit</a>
-     <a href="/aeo-geo">AEO &amp; GEO Audit</a>
-     <a href="/ai-usage">AI Usage Tracker</a>
-     <a href={LINKS.privacy}>Privacy</a>
-     <a href={LINKS.terms}>Terms</a>
-     <a href={LINKS.support}>Support</a>
-     <a className="footer-top" href="#overview">Back to top <ArrowUp weight="bold"/></a>
-    </nav>
-   </div>
-  </footer>
+  <SiteFooter/>
   {demo&&<Demo end={()=>show(false)} glassMode={glassMode} onGlassMode={setGlassMode}/>}
  </>;
 }

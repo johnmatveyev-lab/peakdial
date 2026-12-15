@@ -1,9 +1,8 @@
 import { createRoot } from 'react-dom/client';
-import { useState, type FormEvent } from 'react';
-import { AppleLogo, ArrowUp, Check, Copy, Lightning, ShieldCheck, Sparkle } from '@phosphor-icons/react';
-import icon from './assets/icon.png';
+import { useRef, useState, type FormEvent } from 'react';
+import { Check, Copy, Lightning, ShieldCheck } from '@phosphor-icons/react';
 import { arc, colors, type Rating } from './model';
-import { LINKS } from './links';
+import { SiteNav, SiteFooter, useAlpineParallax } from './SiteChrome';
 import './audit.css';
 
 interface AuditReport {
@@ -132,36 +131,20 @@ function AuditPage() {
   const ink = colors[report.rating];
   const ratio = Math.max(0.02, Math.min(1, report.overall / 100));
 
+  const heroRef = useRef<HTMLElement>(null);
+  useAlpineParallax(heroRef);
+
   return (
     <>
       <main>
-        <section className="funnel-hero" id="top">
-          <header className="wrap">
-            <div className="nav-shell">
-              <a className="brand" href="/">
-                <img width="44" height="44" src={icon} alt="" />
-                PeakMaxx
-              </a>
-              <nav className="nav-links" aria-label="Main navigation">
-                <a href="/">Overview</a>
-                <a href="/ai-scan">AI Scan</a>
-                <a href="/audit" className="nav-active">Website Audit</a>
-                <a href="/aeo-geo">AEO &amp; GEO</a>
-                <a href="/ai-usage">AI Usage</a>
-              </nav>
-              <div className="nav-actions">
-                <a className="nav-dl-white" href={LINKS.macUrl} target="_blank" rel="noopener noreferrer">
-                  <AppleLogo weight="fill" />Download Free
-                </a>
-              </div>
-            </div>
-          </header>
+        <section ref={heroRef} className="sub-hero funnel-hero" id="top">
+          <SiteNav active="audit" />
 
           <div className="funnel-hero-inner wrap">
-            <span className="section-eyebrow">
-              <Sparkle weight="fill" />
-              Free Instant Website Audit · NVIDIA NIM Powered
-            </span>
+            <div className="hero-kicker">
+              <Lightning weight="fill" />
+              FREE INSTANT WEBSITE AUDIT · LIVE NVIDIA NIM POWERED
+            </div>
             <h1>
               Paste your URL.
               <br />
@@ -301,19 +284,7 @@ function AuditPage() {
           </div>
         </section>
       </main>
-
-      <footer className="site-footer wrap">
-        <div className="footer-shell glass-surface">
-          <a className="brand" href="/"><img width="44" height="44" src={icon} alt="" />Peakmaxx</a>
-          <nav className="footer-nav" aria-label="Footer">
-            <a href="/">Home</a>
-            <a href={LINKS.privacy}>Privacy</a>
-            <a href={LINKS.terms}>Terms</a>
-            <a href={LINKS.support}>Support</a>
-            <a className="footer-top" href="#top">Back to top <ArrowUp weight="bold" /></a>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

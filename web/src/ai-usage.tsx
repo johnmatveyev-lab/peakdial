@@ -1,9 +1,9 @@
 import { createRoot } from 'react-dom/client';
-import { useState, type CSSProperties, type FormEvent } from 'react';
-import { AppleLogo, ArrowUp, ArrowUpRight, Check, Cookie, DeviceMobile, Laptop, Lightning, ShieldCheck, Sparkle } from '@phosphor-icons/react';
-import icon from './assets/icon.png';
+import { useRef, useState, type CSSProperties, type FormEvent } from 'react';
+import { AppleLogo, ArrowUpRight, Check, Cookie, DeviceMobile, Laptop, Lightning, ShieldCheck } from '@phosphor-icons/react';
 import { colors, type Rating } from './model';
 import { LINKS } from './links';
+import { SiteNav, SiteFooter, useAlpineParallax } from './SiteChrome';
 import './ai-usage.css';
 
 interface ProviderUsage {
@@ -100,37 +100,21 @@ function AIUsagePage() {
 
   const freshest = [...PROVIDERS].sort((a, b) => a.fiveHourPct - b.fiveHourPct)[0];
 
+  const heroRef = useRef<HTMLElement>(null);
+  useAlpineParallax(heroRef);
+
   return (
     <>
       <main>
-        <section className="usage-hero" id="top">
-          <header className="wrap">
-            <div className="nav-shell">
-              <a className="brand" href="/">
-                <img width="44" height="44" src={icon} alt="" />
-                PeakMaxx
-              </a>
-              <nav className="nav-links" aria-label="Main navigation">
-                <a href="/">Overview</a>
-                <a href="/ai-scan">AI Scan</a>
-                <a href="/audit">Website Audit</a>
-                <a href="/aeo-geo">AEO &amp; GEO</a>
-                <a href="/ai-usage" className="nav-active">AI Usage</a>
-              </nav>
-              <div className="nav-actions">
-                <a className="nav-dl-white" href={LINKS.macUrl} target="_blank" rel="noopener noreferrer">
-                  <AppleLogo weight="fill" />Download Free
-                </a>
-              </div>
-            </div>
-          </header>
+        <section ref={heroRef} className="sub-hero usage-hero" id="top">
+          <SiteNav active="ai-usage" />
 
           <div className="usage-grid wrap">
             <div className="usage-copy">
-              <span className="section-eyebrow">
-                <Sparkle weight="fill" />
-                Unified AI Subscription Telemetry
-              </span>
+              <div className="hero-kicker">
+                <Lightning weight="fill" />
+                UNIFIED AI SUBSCRIPTION TELEMETRY · CLAUDE · CHATGPT · GROK · GEMINI
+              </div>
               <h1>
                 Every AI limit,
                 <br />
@@ -273,19 +257,7 @@ function AIUsagePage() {
           </div>
         </section>
       </main>
-
-      <footer className="site-footer wrap">
-        <div className="footer-shell glass-surface">
-          <a className="brand" href="/"><img width="44" height="44" src={icon} alt="" />Peakmaxx</a>
-          <nav className="footer-nav" aria-label="Footer">
-            <a href="/">Home</a>
-            <a href={LINKS.privacy}>Privacy</a>
-            <a href={LINKS.terms}>Terms</a>
-            <a href={LINKS.support}>Support</a>
-            <a className="footer-top" href="#top">Back to top <ArrowUp weight="bold" /></a>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

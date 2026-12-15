@@ -1,8 +1,7 @@
 import { createRoot } from 'react-dom/client';
-import { useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import {
   AppleLogo,
-  ArrowUp,
   ArrowUpRight,
   Check,
   Copy,
@@ -13,9 +12,9 @@ import {
   ShieldCheck,
   Sparkle,
 } from '@phosphor-icons/react';
-import icon from './assets/icon.png';
 import { arc } from './model';
 import { LINKS } from './links';
+import { SiteNav, SiteFooter, useAlpineParallax } from './SiteChrome';
 import {
   computeAIReadinessScore,
   evaluateModels,
@@ -96,37 +95,21 @@ function AIScanPage() {
     window.setTimeout(() => setCopiedId((prev) => (prev === id ? null : prev)), 1800);
   }
 
+  const heroRef = useRef<HTMLElement>(null);
+  useAlpineParallax(heroRef);
+
   return (
     <>
       <main>
-        <section className="ai-hero" id="top">
-          <header className="wrap">
-            <div className="nav-shell">
-              <a className="brand" href="/">
-                <img width="44" height="44" src={icon} alt="" />
-                PeakMaxx
-              </a>
-              <nav className="nav-links" aria-label="Main navigation">
-                <a href="/">Overview</a>
-                <a href="/ai-scan" className="nav-active">AI Scan</a>
-                <a href="/audit">Website Audit</a>
-                <a href="/aeo-geo">AEO &amp; GEO</a>
-                <a href="/ai-usage">AI Usage</a>
-              </nav>
-              <div className="nav-actions">
-                <a className="nav-dl-white" href={LINKS.macUrl} target="_blank" rel="noopener noreferrer">
-                  <AppleLogo weight="fill" />Download Free
-                </a>
-              </div>
-            </div>
-          </header>
+        <section ref={heroRef} className="sub-hero ai-hero" id="top">
+          <SiteNav active="ai-scan" />
 
           <div className="ai-hero-grid wrap">
             <div className="ai-hero-copy">
-              <span className="section-eyebrow">
-                <Sparkle weight="fill" />
-                Free On-Device Hardware Scan
-              </span>
+              <div className="hero-kicker">
+                <Lightning weight="fill" />
+                FREE ON-DEVICE HARDWARE SCAN · APPLE SILICON M1 / M2 / M3 / M4
+              </div>
               <h1>
                 Which AI model fits
                 <br />
@@ -138,7 +121,7 @@ function AIScanPage() {
               </p>
 
               <div className="ai-hero-actions">
-                <button type="button" className="scan-btn" onClick={triggerScan} disabled={scanning}>
+                <button type="button" className="btn-download-primary" onClick={triggerScan} disabled={scanning}>
                   <Lightning weight="fill" />
                   {scanning ? 'Scanning hardware…' : 'Rescan My System Free'}
                 </button>
@@ -150,6 +133,10 @@ function AIScanPage() {
             </div>
 
             <div className="scan-card glass-surface" style={{ '--score-ink': readiness.color } as CSSProperties}>
+              <div className="mac-win-bar">
+                <span className="mac-dots" aria-hidden="true"><i /><i /><i /></span>
+                <span className="mac-win-label">PeakMaxx AI Fit Scanner</span>
+              </div>
               <div className="scan-card-top">
                 <div className="scan-card-title">
                   <i />
@@ -420,24 +407,7 @@ function AIScanPage() {
           </div>
         </section>
       </main>
-
-      <footer className="site-footer wrap">
-        <div className="footer-shell glass-surface">
-          <a className="brand" href="/">
-            <img width="44" height="44" src={icon} alt="" />
-            Peakmaxx
-          </a>
-          <nav className="footer-nav" aria-label="Footer">
-            <a href="/">Home</a>
-            <a href={LINKS.privacy}>Privacy</a>
-            <a href={LINKS.terms}>Terms</a>
-            <a href={LINKS.support}>Support</a>
-            <a className="footer-top" href="#top">
-              Back to top <ArrowUp weight="bold" />
-            </a>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }

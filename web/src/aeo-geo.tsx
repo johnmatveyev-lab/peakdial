@@ -1,9 +1,8 @@
 import { createRoot } from 'react-dom/client';
-import { useState, type FormEvent } from 'react';
-import { AppleLogo, ArrowUp, Check, Copy, Lightning, RocketLaunch, ShieldCheck, Sparkle } from '@phosphor-icons/react';
-import icon from './assets/icon.png';
+import { useRef, useState, type FormEvent } from 'react';
+import { Check, Copy, Lightning, RocketLaunch, ShieldCheck, Sparkle } from '@phosphor-icons/react';
 import { arc, colors, type Rating } from './model';
-import { LINKS } from './links';
+import { SiteNav, SiteFooter, useAlpineParallax } from './SiteChrome';
 import './aeo-geo.css';
 
 interface AEOGEOReport {
@@ -153,30 +152,14 @@ function AEOGEOPage() {
   const ink = colors[report.rating];
   const ratio = Math.max(0.02, Math.min(1, report.overall / 100));
 
+  const heroRef = useRef<HTMLElement>(null);
+  useAlpineParallax(heroRef);
+
   return (
     <>
       <main>
-        <section className="aeo-hero" id="top">
-          <header className="wrap">
-            <div className="nav-shell">
-              <a className="brand" href="/">
-                <img width="44" height="44" src={icon} alt="" />
-                PeakMaxx
-              </a>
-              <nav className="nav-links" aria-label="Main navigation">
-                <a href="/">Overview</a>
-                <a href="/ai-scan">AI Scan</a>
-                <a href="/audit">Website Audit</a>
-                <a href="/aeo-geo" className="nav-active">AEO &amp; GEO</a>
-                <a href="/ai-usage">AI Usage</a>
-              </nav>
-              <div className="nav-actions">
-                <a className="nav-dl-white" href={LINKS.macUrl} target="_blank" rel="noopener noreferrer">
-                  <AppleLogo weight="fill" />Download Free
-                </a>
-              </div>
-            </div>
-          </header>
+        <section ref={heroRef} className="sub-hero aeo-hero" id="top">
+          <SiteNav active="aeo-geo" />
 
           <div className="aeo-hero-inner wrap">
             <span className="section-eyebrow">
@@ -358,19 +341,7 @@ function AEOGEOPage() {
           </div>
         </section>
       </main>
-
-      <footer className="site-footer wrap">
-        <div className="footer-shell glass-surface">
-          <a className="brand" href="/"><img width="44" height="44" src={icon} alt="" />Peakmaxx</a>
-          <nav className="footer-nav" aria-label="Footer">
-            <a href="/">Home</a>
-            <a href={LINKS.privacy}>Privacy</a>
-            <a href={LINKS.terms}>Terms</a>
-            <a href={LINKS.support}>Support</a>
-            <a className="footer-top" href="#top">Back to top <ArrowUp weight="bold" /></a>
-          </nav>
-        </div>
-      </footer>
+      <SiteFooter />
     </>
   );
 }
