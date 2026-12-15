@@ -1,6 +1,6 @@
 import {createRoot} from 'react-dom/client';
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
-import {AppleLogo,DeviceMobile,Laptop,ArrowUpRight,Play,HandPointing,Cpu,Memory,HardDrive,Speedometer,Plus,Minus,ArrowUp,X,Pause,Sparkle,GlobeHemisphereWest,Robot,ChartBar} from '@phosphor-icons/react';
+import {AppleLogo,DeviceMobile,Laptop,ArrowUpRight,Play,HandPointing,Cpu,Memory,HardDrive,Speedometer,Plus,Minus,ArrowUp,X,Pause,Sparkle,GlobeHemisphereWest,Robot,ChartBar,Lightning,ShieldCheck} from '@phosphor-icons/react';
 import icon from './assets/icon.png';
 import {HUD} from './Instrument';
 import {ScrollDialShowcase} from './Dial3D';
@@ -29,7 +29,7 @@ const questions=[
  ['Does the demo read my Mac?','No. The demo plays sample workloads. Even the burst test uses example results. The native Mac and iOS apps take live readings locally on-device with zero network connections.']
 ];
 
-function Brand(){return <a className="brand" href="#overview"><img width="44" height="44" src={icon} alt=""/>Peakmaxx</a>}
+function Brand(){return <a className="brand" href="#overview"><img width="44" height="44" src={icon} alt=""/>PeakMaxx</a>}
 
 function GlassSwitch({mode,onChange}:{mode:GlassMode;onChange:(m:GlassMode)=>void}){
  return <div className="glass-switch" role="radiogroup" aria-label="Glass surface style">
@@ -172,7 +172,7 @@ const HERO_SLIDES:HeroSlide[]=[
   label:'Overview',
   line1:'Your Mac,',
   line2:'at a glance.',
-  desc:'See CPU, memory, and disk activity in real time. Find out what’s slowing your Mac down.',
+  desc:'Monitor CPU, memory, disk activity, and thermal health in real time. Pinpoint what’s slowing your Mac down with intelligent diagnostics and zero battery impact.',
   mode:'score',
   scenario:0
  },
@@ -314,17 +314,36 @@ function Page(){
    <section id="overview" ref={trackRef} className="summit-track">
     <div className="summit">
      <header className="wrap">
-      <Brand/>
-      <nav aria-label="Main navigation">
-       <a href="#overview">Overview</a>
-       <a href="#ratings">Ratings</a>
-       <a href="#gauges">Gauges</a>
-       <a href="#faq">FAQ</a>
-       <span><AppleLogo weight="fill"/>macOS 13+</span>
-      </nav>
+      <div className="nav-shell">
+       <Brand/>
+       <nav className="nav-links" aria-label="Main navigation">
+        <a href="#overview" className="nav-active">Overview</a>
+        <a href="#suite">Features</a>
+        <a href="#ratings">Ratings</a>
+        <a href="#gauges">Gauges</a>
+        <a href="#faq">FAQ</a>
+        <a href="/ai-scan">AI Scan</a>
+       </nav>
+       <div className="nav-actions">
+        <span className="nav-os-badge">
+         <i aria-hidden="true"/>
+         <span><strong>macOS 13+</strong><small>Apple Silicon Native</small></span>
+        </span>
+        <a className="nav-dl-white" href={LINKS.macUrl} target="_blank" rel="noopener noreferrer">
+         <AppleLogo weight="fill"/>Download Free
+        </a>
+        <a className="nav-store-pill" href={LINKS.macUrl} target="_blank" rel="noopener noreferrer">
+         Mac App Store
+        </a>
+       </div>
+      </div>
      </header>
      <div className="hero wrap">
       <div className="copy">
+       <div className="hero-kicker">
+        <Lightning weight="fill" aria-hidden="true"/>
+        <span>NOW FULLY OPTIMIZED FOR MACOS SEQUOIA &amp; APPLE SILICON M1 / M2 / M3 / M4</span>
+       </div>
        <div className="hero-copy-stack" aria-live="polite">
         {HERO_SLIDES.map((s,i)=>{
          const stateClass=i===heroIdx?'is-active':i<heroIdx?'is-past':'is-future';
@@ -334,39 +353,39 @@ function Page(){
           className={'hero-copy-slide '+stateClass}
           aria-hidden={i!==heroIdx}
          >
-          <Heading className="hero-title">{s.line1}<br/>{s.line2}</Heading>
+          <Heading className="hero-title">{s.line1}<br/><span className="hero-title-accent">{s.line2}</span></Heading>
           <p>{s.desc}</p>
          </div>;
         })}
        </div>
        <div className="actions">
-        <button type="button" className="try" onClick={()=>show(true)} aria-haspopup="dialog"><Play weight="fill"/>Try the demo</button>
+        <a className="try-primary" href={LINKS.macUrl} target="_blank" rel="noopener noreferrer"><AppleLogo weight="fill"/>Download for Mac — Free</a>
+        <button type="button" className="try-secondary" onClick={()=>show(true)} aria-haspopup="dialog">View Web Demo</button>
        </div>
-       <div className="store" role="group" aria-label="Download Peakmaxx">
+       <div className="store-badges" role="group" aria-label="Download PeakMaxx">
         <a
-         className="store-btn store-mac"
+         className="apple-badge"
          href={LINKS.macUrl}
          {...(LINKS.isMacLive?{target:'_blank',rel:'noopener noreferrer'}:{})}
         >
-         <span className="store-icon" aria-hidden="true"><AppleLogo weight="fill"/><Laptop className="store-subicon" weight="bold"/></span>
-         <span className="store-text">
-          <small>Download free</small>
-          <strong>Mac App Store</strong>
-         </span>
-         <ArrowUpRight className="store-arrow" weight="bold" aria-hidden="true"/>
+         <AppleLogo weight="fill" aria-hidden="true"/>
+         <span><small>Download on the</small><strong>Mac App Store</strong></span>
         </a>
         <a
-         className="store-btn store-ios"
+         className="apple-badge"
          href={LINKS.iosUrl}
          {...(LINKS.isIosLive?{target:'_blank',rel:'noopener noreferrer'}:{})}
         >
-         <span className="store-icon" aria-hidden="true"><AppleLogo weight="fill"/><DeviceMobile className="store-subicon" weight="bold"/></span>
-         <span className="store-text">
-          <small>Download on iPhone &amp; iPad</small>
-          <strong>iOS App Store</strong>
-         </span>
-         <ArrowUpRight className="store-arrow" weight="bold" aria-hidden="true"/>
+         <AppleLogo weight="fill" aria-hidden="true"/>
+         <span><small>iOS &amp; iPadOS</small><strong>Companion</strong></span>
         </a>
+       </div>
+       <div className="hero-meta-strip">
+        <span className="hero-meta-verified"><ShieldCheck weight="fill"/>100% Free Download</span>
+        <span>·</span>
+        <span>Native Apple Silicon &amp; Intel</span>
+        <span>·</span>
+        <span>Zero Telemetry</span>
        </div>
        <div className="hero-steps-wrap">
         <div className="hero-steps" role="tablist" aria-label="Hero showcase panels">
@@ -391,14 +410,26 @@ function Page(){
          className={'hero-3d-card'+(heroTurns>0?' is-turning':'')}
          style={{'--turn-dir':heroDir} as CSSProperties}
         >
-         <GlassTilt><HUD start={slide.mode} guideMode={slide.mode} scenario={slide.scenario} initialTest={Boolean(slide.bench)} fixedTick={slide.mode==='cpu'?2:0}/></GlassTilt>
+         <GlassTilt><HUD start={slide.mode} guideMode={slide.mode} scenario={slide.scenario} initialTest={Boolean(slide.bench)} fixedTick={slide.mode==='cpu'?2:0} windowChrome/></GlassTilt>
         </div>
        </div>
        <div className="product-bar">
-        <div className="hint" title="Interactive preview using sample data"><HandPointing/><span>Click a gauge to explore</span><span>Tap a gauge to explore</span></div>
+        <div className="hint" title="Interactive preview using sample data"><HandPointing/><span>Click a gauge to expand detailed diagnostics</span><span>Tap a gauge to expand diagnostics</span></div>
         <GlassSwitch mode={glassMode} onChange={setGlassMode}/>
        </div>
       </div>
+     </div>
+     <div className="hero-dock-ribbon" aria-label="Platform highlights">
+      <small>BUILT FOR</small>
+      <span>macOS Sequoia</span>
+      <i>·</i>
+      <span>Apple Silicon M1–M4</span>
+      <i>·</i>
+      <span>iOS &amp; iPadOS</span>
+      <i>·</i>
+      <span>Liquid Glass UI</span>
+      <i>·</i>
+      <span>100% On-Device</span>
      </div>
     </div>
    </section>

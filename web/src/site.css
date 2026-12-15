@@ -40,17 +40,26 @@ button:active{transform:scale(.96)}
 
 header,nav,.brand,nav span,.actions,.try,.actions a,.store,.store-link,.hint,.product-bar,.footer-shell,footer a,.footer-nav,.stage-bar,.stage-bar>div,.stage-tools,.stage-close,.pause{display:flex;align-items:center}
 header,.footer-shell,.stage-bar{justify-content:space-between}
-header{padding-top:clamp(26px,2.9vw,54px);padding-bottom:1.6vw;position:relative;z-index:3}
-.brand{font-size:clamp(24px,2.38vw,38px);letter-spacing:-.035em;line-height:1.1;font-weight:700;gap:.48em;text-shadow:0 1px 12px rgba(4,16,38,.48)}
-.brand img,.stage-bar img{border-radius:25%;height:auto;box-shadow:inset 0 1px 2px #d3ecffab,0 3px 8px #09162c52;outline:1px solid #ebfbff70;outline-offset:-1px}
-.brand img{width:1.6em}
-nav{font-size:clamp(16px,1.22vw,20px);font-weight:520;gap:clamp(22px,2.6vw,48px);letter-spacing:-.01em}
-nav a,.actions a,footer a,.store-link{padding-block:10px}
-nav a:hover,.actions a:hover,footer a:hover,.store-link:hover{color:#c9e4ff}
-
-/* Tactile Convex Liquid Glass Pill (macOS 13+ nav badge) */
-nav span{position:relative;gap:.55em;border-radius:999px;padding:.52em 1.15em .58em;line-height:1.12;color:#f6fbff;text-shadow:0 1px 10px rgba(3,10,24,.82);background:linear-gradient(154deg,rgba(255,255,255,.16) 0%,rgba(14,32,62,.18) 46%,rgba(6,16,34,.28) 100%);-webkit-backdrop-filter:blur(4px) saturate(1.55) contrast(1.06);backdrop-filter:blur(4px) saturate(1.55) contrast(1.06);backdrop-filter:url(#liquid-glass-chip);box-shadow:0 6px 18px -6px rgba(2,8,22,.52),0 0 10px rgba(225,242,255,.10),inset 0 2px 5px rgba(0,8,22,.28),inset 0 -1px 4px rgba(0,10,26,.22);transition:background .28s var(--ease),backdrop-filter .28s var(--ease),box-shadow .28s var(--ease)}
-nav span::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.25px;pointer-events:none;background:conic-gradient(from 295deg,rgba(255,255,255,.94) 0deg,rgba(232,245,255,.76) 46deg,rgba(170,206,244,.15) 104deg,rgba(255,255,255,.88) 182deg,rgba(218,238,255,.70) 226deg,rgba(160,196,236,.14) 292deg,rgba(255,255,255,.94) 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+header{padding-top:clamp(16px,1.9vw,28px);padding-bottom:clamp(10px,1.2vw,18px);position:relative;z-index:5}
+.nav-shell{position:relative;width:100%;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:9px 12px 9px 18px;border-radius:22px;background:linear-gradient(154deg,rgba(255,255,255,.15) 0%,rgba(22,42,76,.42) 52%,rgba(10,22,44,.58) 100%);-webkit-backdrop-filter:blur(18px) saturate(1.65);backdrop-filter:blur(18px) saturate(1.65);box-shadow:0 16px 38px -12px rgba(2,8,22,.66),0 0 0 1px rgba(232,244,255,.22),inset 0 1.5px 2px rgba(255,255,255,.32)}
+.nav-shell::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.2px;pointer-events:none;background:conic-gradient(from 295deg,rgba(255,255,255,.92) 0deg,rgba(232,245,255,.64) 48deg,rgba(165,204,242,.14) 108deg,rgba(255,255,255,.82) 182deg,rgba(218,238,255,.58) 226deg,rgba(155,194,234,.14) 292deg,rgba(255,255,255,.92) 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.brand{font-size:clamp(21px,1.65vw,27px);letter-spacing:-.035em;line-height:1.1;font-weight:720;gap:.45em;text-shadow:0 1px 12px rgba(4,16,38,.48)}
+.brand img,.stage-bar img{border-radius:24%;height:auto;box-shadow:inset 0 1px 2px #d3ecffab,0 3px 8px #09162c52;outline:1px solid #ebfbff70;outline-offset:-1px}
+.brand img{width:1.5em}
+.nav-links{display:flex;align-items:center;gap:clamp(6px,1.1vw,18px);font-size:clamp(14px,1.02vw,16px);font-weight:540}
+.nav-links a{padding:7px 13px;border-radius:999px;color:#dbe9fa;transition:background-color .18s var(--ease),color .18s var(--ease)}
+.nav-links a:hover{color:#ffffff;background:rgba(255,255,255,.10)}
+.nav-links a.nav-active{color:#ffffff;background:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+.nav-actions{display:flex;align-items:center;gap:8px;flex:none}
+.nav-os-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 12px;border-radius:12px;background:rgba(8,20,42,.55);border:1px solid rgba(220,236,255,.22);line-height:1.15}
+.nav-os-badge i{width:7px;height:7px;border-radius:50%;background:#56c2ff;box-shadow:0 0 8px #56c2ff;flex:none}
+.nav-os-badge span{display:flex;flex-direction:column}
+.nav-os-badge strong{font-size:12px;font-weight:660;color:#ffffff}
+.nav-os-badge small{font-size:10px;color:#b8d0ee}
+.nav-dl-white{display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:12px;font-size:14px;font-weight:680;color:#071426;background:#ffffff;box-shadow:0 6px 18px rgba(2,8,20,.35)}
+.nav-dl-white:hover{color:#071426;transform:translateY(-1px);box-shadow:0 10px 24px rgba(158,229,255,.35)}
+.nav-store-pill{display:inline-flex;align-items:center;padding:9px 14px;border-radius:12px;font-size:13.5px;font-weight:600;color:#eef6ff;background:rgba(255,255,255,.12);border:1px solid rgba(226,240,255,.28)}
+.nav-store-pill:hover{color:#ffffff;background:rgba(255,255,255,.22)}
 nav svg,.store svg{font-size:1.3em}
 
 /* Hero grid — background stays locked while left copy crossfades smoothly with zero layout jump */
@@ -76,9 +85,29 @@ nav svg,.store svg{font-size:1.3em}
 .hero-steps button.active{color:#ffffff;background:linear-gradient(150deg,rgba(255,255,255,.28),rgba(175,212,248,.16));box-shadow:inset 0 1px 0 rgba(255,255,255,.72),0 2px 8px rgba(2,8,20,.42)}
 .hero-scroll-rail{width:100%;height:3px;border-radius:999px;background:rgba(216,234,255,.16);overflow:hidden;box-shadow:inset 0 1px 2px rgba(2,8,20,.5)}
 .hero-scroll-fill{display:block;height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,#9ee5ff 0%,#ffffff 55%,#27E2A0 100%);box-shadow:0 0 10px rgba(158,229,255,.65);transform-origin:left center;transform:scaleX(calc(.06 + var(--hero-progress,0) * .94));will-change:transform}
-h1,.hero-title{font-size:clamp(58px,min(6.15vw,10.2vh),96px);line-height:1.01;font-weight:700;letter-spacing:-.03em}
+.hero-kicker{display:inline-flex;align-items:center;gap:7px;margin-bottom:14px;padding:6px 14px;border-radius:999px;font-size:11px;font-weight:700;letter-spacing:.06em;color:#e6f2ff;background:rgba(10,22,44,.58);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(226,240,255,.26);box-shadow:0 8px 20px -6px rgba(2,8,20,.55)}
+.hero-kicker svg{color:#ffda34;font-size:13px;flex:none}
+.hero-title-accent{background:linear-gradient(92deg,#5cc4ff 0%,#67f0ff 56%,#56f2c2 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.try-primary{position:relative;display:inline-flex;align-items:center;gap:9px;padding:14px 26px;border-radius:999px;font-size:clamp(15px,1.2vw,18px);font-weight:680;color:#ffffff;text-shadow:0 1px 10px rgba(4,16,38,.45);background:linear-gradient(92deg,#3b82f6 0%,#26c6da 56%,#27E2A0 100%);box-shadow:0 14px 32px -8px rgba(38,198,218,.52),inset 0 1.5px 2px rgba(255,255,255,.62)}
+.try-primary:hover{color:#ffffff;transform:translateY(-2px);filter:brightness(1.07);box-shadow:0 18px 38px -8px rgba(39,226,160,.62),inset 0 1.5px 3px rgba(255,255,255,.78)}
+.try-secondary{position:relative;display:inline-flex;align-items:center;gap:8px;padding:14px 24px;border-radius:999px;font-size:clamp(15px,1.2vw,18px);font-weight:620;color:#f4f9ff;background:linear-gradient(154deg,rgba(255,255,255,.18),rgba(16,36,68,.38) 54%,rgba(8,18,38,.56));-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(230,244,255,.32);box-shadow:0 12px 26px -8px rgba(2,8,22,.60),inset 0 1px 1px rgba(255,255,255,.42)}
+.try-secondary:hover{transform:translateY(-2px);background:linear-gradient(154deg,rgba(255,255,255,.28),rgba(28,58,104,.46))}
+.store-badges{margin-top:16px;display:flex;flex-wrap:wrap;gap:12px}
+.apple-badge{display:inline-flex;align-items:center;gap:10px;padding:9px 16px 9px 13px;border-radius:13px;background:rgba(7,14,28,.82);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid rgba(226,240,255,.28);color:#ffffff;box-shadow:0 10px 24px -8px rgba(2,8,20,.65);transition:transform .18s var(--ease),border-color .18s var(--ease),background .18s var(--ease)}
+.apple-badge:hover{color:#ffffff;transform:translateY(-2px);background:rgba(12,24,48,.92);border-color:rgba(240,248,255,.52)}
+.apple-badge svg{font-size:24px;flex:none}
+.apple-badge span{display:flex;flex-direction:column;line-height:1.12}
+.apple-badge small{font-size:10.5px;color:#cfe2f8;font-weight:520}
+.apple-badge strong{font-size:15.5px;font-weight:680;letter-spacing:-.015em}
+.hero-meta-strip{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:12.5px;color:#cfe0f6;font-weight:520}
+.hero-meta-verified{display:inline-flex;align-items:center;gap:5px;color:#27E2A0;font-weight:640}
+.hero-dock-ribbon{position:relative;z-index:4;align-self:center;margin-top:auto;display:inline-flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;padding:10px 26px;border-radius:18px 18px 0 0;background:linear-gradient(180deg,rgba(24,44,78,.54),rgba(9,17,32,.86));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(226,240,255,.18);border-bottom:0;font-size:13px;color:#d6e6fa;font-weight:540}
+.hero-dock-ribbon small{font-size:11px;font-weight:720;letter-spacing:.08em;color:#8fb0d8}
+.hero-dock-ribbon i{font-style:normal;opacity:.45}
+
+h1,.hero-title{font-size:clamp(54px,min(5.7vw,9.4vh),90px);line-height:1.01;font-weight:720;letter-spacing:-.032em}
 .copy>p,.hero-copy-slide>p{font-size:clamp(18px,1.62vw,25px);max-width:19.6em;line-height:1.38;letter-spacing:-.014em;color:#edf4ff;margin-top:.85em;text-wrap:pretty}
-.actions{margin-top:clamp(18px,2vw,32px);gap:clamp(22px,2.25vw,44px);font-size:clamp(16px,1.4vw,22px);font-weight:560;letter-spacing:-.01em}
+ .actions{margin-top:clamp(16px,1.8vw,26px);gap:12px;flex-wrap:wrap;font-size:clamp(15px,1.25vw,19px);font-weight:560;letter-spacing:-.01em}
 .try,.actions a,.pause{gap:.55em;white-space:nowrap}
 
 /* Tactile Convex Liquid Glass Primary CTA ("Try the demo") */
@@ -365,14 +394,20 @@ h2{font-size:clamp(38px,3.38vw,58px);letter-spacing:-.036em;font-weight:680;line
 /* ==========================================================================
    RESPONSIVE BREAKPOINTS
    ========================================================================== */
-@media (max-width:1080px) and (min-width:851px){.wrap{width:90%}.hero{grid-template-columns:47% 51%}.actions{gap:18px}.copy>p,.hero-copy-slide>p{max-width:20em}.dial-grid{grid-template-columns:48% 48%}.guide{grid-template-columns:45% 51%}.scene{padding:9% 6%;aspect-ratio:1}.list p{margin-left:62px}}
+@media (max-width:1160px) and (min-width:851px){.nav-os-badge,.nav-store-pill{display:none}}
+@media (max-width:1080px) and (min-width:851px){.wrap{width:90%}.hero{grid-template-columns:47% 51%}.actions{gap:12px}.copy>p,.hero-copy-slide>p{max-width:20em}.dial-grid{grid-template-columns:48% 48%}.guide{grid-template-columns:45% 51%}.scene{padding:9% 6%;aspect-ratio:1}.list p{margin-left:62px}}
 @media (max-width:850px){
  .wrap{width:min(89%,620px)}.summit-track{min-height:auto}.summit{position:relative;min-height:auto;background-size:auto max(900px,100%);background-position:22% top}
  .hero-steps-wrap{width:100%}
  .hero-scroll-rail{display:none}
  .hero-steps{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:1px;padding:3px}
  .hero-steps button{padding:6px 5px;font-size:10.5px;white-space:nowrap;flex:1;text-align:center}
- header{padding-block:23px 0}.brand{font-size:23px}header nav{gap:1.25em;font-size:15px}header nav span,header nav a:first-child{display:none}
+ header{padding-block:14px 0}
+ .nav-shell{padding:8px 12px;border-radius:18px}
+ .nav-links,.nav-os-badge,.nav-store-pill{display:none}
+ .nav-dl-white{padding:8px 12px;font-size:13px}
+ .hero-dock-ribbon{display:none}
+ .brand{font-size:21px}
  .hero{display:flex;flex-direction:column;gap:42px;padding:0 0 54px;align-items:stretch;transform:none;opacity:1}
  .copy{padding-top:clamp(130px,27vw,185px);transform:none}
  .product{width:min(100%,540px);align-self:center;transform:none}

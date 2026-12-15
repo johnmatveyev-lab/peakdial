@@ -62,8 +62,8 @@ function Scores({state}:{state:Reading}){
   <span>{value}</span>
  </div>)}</div>
 }
-type PanelProps={mode:Mode,state:Reading,tick:number,collapse:()=>void,close:()=>void,pin:()=>void,pinned:boolean,bench?:boolean};
-export function Panel({mode,state,tick,collapse,close,pin,pinned,bench=false}:PanelProps) {
+type PanelProps={mode:Mode,state:Reading,tick:number,collapse:()=>void,close:()=>void,pin:()=>void,pinned:boolean,bench?:boolean,windowChrome?:boolean};
+export function Panel({mode,state,tick,collapse,close,pin,pinned,bench=false,windowChrome=false}:PanelProps) {
  const [test,setTest]=useState<'idle'|'running'|'results'>(bench?'results':'idle');
  const [tested,markTested]=useState(bench);
  const last=useRef(mode);
@@ -78,7 +78,8 @@ export function Panel({mode,state,tick,collapse,close,pin,pinned,bench=false}:Pa
   return ()=>clearTimeout(timer);
  },[test]);
  const result=test==='results', name=result?'Burst test':titles[mode], status=state.rating[mode];
- return <section className="panel glass" style={css({'--tone':result?colors.Peak:colors[status]})} aria-label={name}>
+ return <section className={'panel glass'+(windowChrome?' has-chrome':'')} style={css({'--tone':result?colors.Peak:colors[status]})} aria-label={name}>
+  {windowChrome&&<div className="win-lights" aria-hidden="true"><i className="wl-red"/><i className="wl-yellow"/><i className="wl-green"/></div>}
   <div className="title-row">
    <strong><i/>{name}</strong><span className="rating">{result?'Done':status}</span>
    <button type="button" aria-label="Collapse to gauges" onClick={collapse}><CaretDown weight="bold"/></button>
@@ -93,21 +94,25 @@ export function Panel({mode,state,tick,collapse,close,pin,pinned,bench=false}:Pa
    {(result?details('score',state):tested&&mode==='disk'?[...details('disk',state).slice(0,2),...details('score',state).slice(2)]:details(mode,state)).map(([k,v,sub])=><div key={k}><span>{k}</span><strong>{v}</strong><small>{sub}</small></div>)}
   </div>}
   <div className="bottom-row">
-   <button type="button" className="pin" onClick={pin} aria-pressed={pinned} title={pinned?'Return to original position':'Keep gauges visible as you scroll'}>{pinned?<ArrowsInSimple/>:<Stack/>}{pinned?'Dock':'Float'}</button>
-   <button type="button" className={'test'+(test==='running'?' is-running':'')} onClick={()=>setTest(test==='idle'?'running':'idle')}>{test==='idle'?<Play weight="bold"/>:<ArrowCounterClockwise/>}{test==='idle'?'Test':result?'Back':'Cancel'}</button>
-   <span role="status" className={test==='running'?'is-running':''}>{test==='running'?<>Testing sample…</>:<><ThermometerSimple/>{state.thermal}</>}</span>
+   <button type="button" className="pin" onClick={pin} aria-pressed={pinned} title={pinned?'Return to original position':'Keep gauges visible as you scroll'}>{pinned?<ArrowsInSimple/>:<Stack/>}{pinned?'Dock':'Float Mode'}</button>
+   <button type="button" className={'test'+(test==='running'?' is-running':'')} onClick={()=>setTest(test==='idle'?'running':'idle')}>{test==='idle'?<Play weight="bold"/>:<ArrowCounterClockwise/>}{test==='idle'?'Run Stress Test':result?'Back':'Cancel'}</button>
+   <span role="status" className={test==='running'?'is-running':''}>{test==='running'?<>Testing sample…</>:<><ThermometerSimple/>Thermal: {state.thermal}</>}</span>
   </div>
  </section>
 }
-type HUDProps={start?:Mode,scenario?:number,live?:boolean,fixedTick?:number,dockOnly?:boolean,initialTest?:boolean,onExit?:()=>void,guide?:boolean,guideMode?:Mode};
-export function HUD({start='score',scenario=0,live=false,fixedTick=0,dockOnly=false,initialTest=false,onExit,guide=false,guideMode}:HUDProps){
+type HUDProps={start?:Mode,scenario?:number,live?:boolean,fixedTick?:number,dockOnly?:boolean,initialTest?:boolean,onExit?:()=>void,guide?:boolean,guideMode?:Mode,windowChrome?:boolean};
+export function HUD({start='score',scenario=0,live=false,fixedTick=0,dockOnly=false,initialTest=false,onExit,guide=false,guideMode,windowChrome=false}:HUDProps){
  const [mode,setMode]=useState<Mode|null>(dockOnly?null:start), [closed,hide]=useState(false), [pinned,pin]=useState(false);
  const tick=useTick(live&&!closed)+fixedTick, state=sample(scenario,tick);
  useEffect(()=>{if(guideMode){setMode(guideMode);hide(false)}},[guideMode]);
  function close(){if(onExit)return onExit();hide(true);pin(false)}
  function choose(m:Mode){setMode(m===mode?null:m)}
  const hudNode=<div className={'hud'+(pinned?' pinned':'')+(guide&&!pinned?' guide-hud':'')}>
-  {mode&&<Panel mode={mode} state={state} tick={tick} close={close} collapse={()=>setMode(null)} pin={()=>pin(!pinned)} pinned={pinned} bench={initialTest}/>}
+  {windowChrome&&mode&&!pinned&&<div className="hud-float-chip" aria-hidden="true">
+   <span>Available: <strong>{(32-state.mem).toFixed(1)} GB</strong></span>
+   <span>CPU Load: <strong>{Math.round(state.cpu)}% · {state.thermal}</strong></span>
+  </div>}
+  {mode&&<Panel mode={mode} state={state} tick={tick} close={close} collapse={()=>setMode(null)} pin={()=>pin(!pinned)} pinned={pinned} bench={initialTest} windowChrome={windowChrome}/>}
   {(!guide||!mode||pinned)&&<Dock mode={mode} state={state} select={choose}/>}
   {pinned&&!mode&&<button type="button" className="return" onClick={()=>pin(false)}>Return to page</button>}
  </div>;
