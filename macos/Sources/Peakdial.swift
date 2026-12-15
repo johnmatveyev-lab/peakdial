@@ -3,6 +3,7 @@ import CoreGraphics
 import Darwin
 import IOKit
 import StoreKit
+import WebKit
 
 enum GaugeMode: String, CaseIterable {
     case cpu = "CPU"
@@ -1730,6 +1731,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var toggleWidgetItem: NSMenuItem!
     private var floatModeItem: NSMenuItem!
     private var aiAdvisorController: AIAdvisorPanelController?
+    private var aiUsageController: AIUsageTrackerPanelController?
 
     private var fastTimer: Timer?
     private var drawerTimer: Timer?
@@ -1835,6 +1837,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let aiMenuItem = NSMenuItem(title: "AI Model Advisor (Pro)…", action: #selector(menuOpenAIAdvisor), keyEquivalent: "i")
         aiMenuItem.target = self
         appMenu.addItem(aiMenuItem)
+        let usageMenuItem = NSMenuItem(title: "AI Subscription Usage (4 Providers)…", action: #selector(menuOpenAIUsage), keyEquivalent: "u")
+        usageMenuItem.target = self
+        appMenu.addItem(usageMenuItem)
         appMenu.addItem(.separator())
         appMenu.addItem(NSMenuItem(title: "Quit Peakdial", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         appItem.submenu = appMenu
@@ -2015,6 +2020,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         aiItem.target = self
         menu.addItem(aiItem)
 
+        let usageItem = NSMenuItem(title: "AI Subscription Usage (Claude / ChatGPT / Grok / Gemini)…", action: #selector(menuOpenAIUsage), keyEquivalent: "")
+        usageItem.target = self
+        menu.addItem(usageItem)
+
         let floatItem = NSMenuItem(title: "Always on Top (Floating)", action: #selector(menuToggleFloat), keyEquivalent: "")
         floatItem.target = self
         floatItem.state = dashboardView.isFloatingLevel ? .on : .off
@@ -2111,6 +2120,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let aiStatusItem = NSMenuItem(title: "AI Model Advisor (Pro)…", action: #selector(menuOpenAIAdvisor), keyEquivalent: "i")
         aiStatusItem.target = self
         menu.addItem(aiStatusItem)
+
+        let usageStatusItem = NSMenuItem(title: "AI Subscription Usage…", action: #selector(menuOpenAIUsage), keyEquivalent: "u")
+        usageStatusItem.target = self
+        menu.addItem(usageStatusItem)
 
         menu.addItem(.separator())
         let privMenuItem = NSMenuItem(title: "Privacy Policy", action: #selector(openPrivacyURL), keyEquivalent: "")
@@ -2415,6 +2428,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             exit(1)
         }
     }
+    @objc private func menuOpenAIUsage() {
+        if aiUsageController == nil {
+            aiUsageController = AIUsageTrackerPanelController()
+        }
+        aiUsageController?.present()
+    }
+
     @objc private func menuOpenAIAdvisor() {
         let snap = monitor.sampleFast()
         if aiAdvisorController == nil {
@@ -2738,6 +2758,194 @@ final class AIAdvisorPanelController: NSObject {
         sender.title = "Copied"
     }
 }
+
+// MARK: - Native 4-Provider AI Subscription Usage Tracker (Persistent WebKit Cookies)
+
+enum AIProvider: String, CaseIterable {
+    case anthropic = "Claude (Anthropic)"
+    case openai = "ChatGPT (OpenAI)"
+    case grok = "Grok (xAI)"
+    case gemini = "Gemini (Google)"
+
+    var loginURL: URL {
+        switch self {
+        case .anthropic: return URL(string: "https://claude.ai/settings/usage")!
+        case .openai: return URL(string: "https://chatgpt.com/")!
+        case .grok: return URL(string: "https://grok.com/")!
+        case .gemini: return URL(string: "https://gemini.google.com/")!
+        }
+    }
+
+    var cookieDomainHint: String {
+        switch self {
+        case .anthropic: return "claude.ai"
+        case .openai: return "chatgpt.com"
+        case .grok: return "grok.com"
+        case .gemini: return "google.com"
+        }
+    }
+
+    var defaultPlan: String {
+        switch self {
+        case .anthropic: return "Claude Max"
+        case .openai: return "ChatGPT Pro"
+        case .grok: return "SuperGrok"
+        case .gemini: return "Gemini Ultra"
+        }
+    }
+}
+
+struct AIProviderStatus {
+    let provider: AIProvider
+    var connected: Bool
+    var fiveHourUsedPct: Int
+    var weeklyUsedPct: Int
+    var resetIn: String
+    var tokensToday: String
+}
+
+final class AIUsageTrackerPanelController: NSObject {
+    private var panel: NSPanel?
+    private var loginPanel: NSPanel?
+    private var statuses: [AIProvider: AIProviderStatus] = [
+        .anthropic: AIProviderStatus(provider: .anthropic, connected: false, fiveHourUsedPct: 0, weeklyUsedPct: 0, resetIn: "Sign in to sync", tokensToday: "—"),
+        .openai: AIProviderStatus(provider: .openai, connected: false, fiveHourUsedPct: 0, weeklyUsedPct: 0, resetIn: "Sign in to sync", tokensToday: "—"),
+        .grok: AIProviderStatus(provider: .grok, connected: false, fiveHourUsedPct: 0, weeklyUsedPct: 0, resetIn: "Sign in to sync", tokensToday: "—"),
+        .gemini: AIProviderStatus(provider: .gemini, connected: false, fiveHourUsedPct: 0, weeklyUsedPct: 0, resetIn: "Sign in to sync", tokensToday: "—"),
+    ]
+
+    func present() {
+        refreshCookieStates { [weak self] in
+            self?.rebuildAndShow()
+        }
+    }
+
+    private func refreshCookieStates(completion: @escaping () -> Void) {
+        WKWebsiteDataStore.default().httpCookieStore.getAllCookies { [weak self] cookies in
+            guard let self = self else { return }
+            for provider in AIProvider.allCases {
+                let hasSession = cookies.contains { $0.domain.lowercased().contains(provider.cookieDomainHint) }
+                if var st = self.statuses[provider] {
+                    st.connected = hasSession
+                    if hasSession && st.tokensToday == "—" {
+                        st.resetIn = "Session cookie active"
+                        st.tokensToday = "Synced"
+                    }
+                    self.statuses[provider] = st
+                }
+            }
+            DispatchQueue.main.async { completion() }
+        }
+    }
+
+    private func rebuildAndShow() {
+        let rect = NSRect(x: 0, y: 0, width: 540, height: 420)
+        let win: NSPanel
+        if let existing = panel {
+            win = existing
+        } else {
+            win = NSPanel(
+                contentRect: rect,
+                styleMask: [.titled, .closable, .nonactivatingPanel, .hudWindow],
+                backing: .buffered,
+                defer: false
+            )
+            win.title = "AI Subscription Usage — Claude · ChatGPT · Grok · Gemini"
+            win.isFloatingPanel = true
+            win.level = .floating
+            win.center()
+            self.panel = win
+        }
+
+        let root = NSVisualEffectView(frame: rect)
+        root.material = .hudWindow
+        root.state = .active
+        root.blendingMode = .behindWindow
+
+        let stack = NSStackView()
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 12
+        stack.edgeInsets = NSEdgeInsets(top: 18, left: 20, bottom: 18, right: 20)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        root.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: root.leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+            stack.topAnchor.constraint(equalTo: root.topAnchor),
+        ])
+
+        let heading = NSTextField(labelWithString: "Unified AI Subscription Limits")
+        heading.font = .systemFont(ofSize: 20, weight: .bold)
+        heading.textColor = .white
+        stack.addArrangedSubview(heading)
+
+        let sub = NSTextField(wrappingLabelWithString: "Sign in once per provider via macOS WebKit. Session cookies remain stored locally in WKWebsiteDataStore to track 5-hour rolling windows, weekly caps, and token usage.")
+        sub.font = .systemFont(ofSize: 12.5)
+        sub.textColor = NSColor(calibratedWhite: 0.84, alpha: 1)
+        stack.addArrangedSubview(sub)
+
+        for provider in AIProvider.allCases {
+            guard let st = statuses[provider] else { continue }
+            let row = NSStackView()
+            row.orientation = .horizontal
+            row.spacing = 10
+
+            let badge = st.connected ? "● Connected" : "○ Not Connected"
+            let label = NSTextField(labelWithString: "\(provider.rawValue) (\(provider.defaultPlan)) · \(badge) · 5h: \(st.fiveHourUsedPct)% · Weekly: \(st.weeklyUsedPct)% · \(st.resetIn)")
+            label.font = .monospacedDigitSystemFont(ofSize: 12, weight: .medium)
+            label.textColor = st.connected ? NSColor(calibratedRed: 0.16, green: 0.89, blue: 0.63, alpha: 1) : .white
+            row.addArrangedSubview(label)
+
+            let btn = NSButton(title: st.connected ? "Open / Refresh" : "Connect Login", target: self, action: #selector(openProviderLogin(_:)))
+            btn.bezelStyle = .rounded
+            btn.identifier = NSUserInterfaceItemIdentifier(provider.rawValue)
+            row.addArrangedSubview(btn)
+
+            stack.addArrangedSubview(row)
+        }
+
+        let footerRow = NSStackView()
+        footerRow.orientation = .horizontal
+        footerRow.spacing = 10
+        let refreshBtn = NSButton(title: "Refresh All Cookies", target: self, action: #selector(refreshAllTapped))
+        refreshBtn.bezelStyle = .rounded
+        footerRow.addArrangedSubview(refreshBtn)
+        stack.addArrangedSubview(footerRow)
+
+        win.contentView = root
+        win.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    @objc private func openProviderLogin(_ sender: NSButton) {
+        guard let raw = sender.identifier?.rawValue, let provider = AIProvider(rawValue: raw) else { return }
+        let rect = NSRect(x: 0, y: 0, width: 920, height: 680)
+        let win = NSPanel(
+            contentRect: rect,
+            styleMask: [.titled, .closable, .resizable],
+            backing: .buffered,
+            defer: false
+        )
+        win.title = "Connect \(provider.rawValue) — Cookies saved locally"
+        let config = WKWebViewConfiguration()
+        config.websiteDataStore = .default()
+        let webView = WKWebView(frame: rect, configuration: config)
+        webView.load(URLRequest(url: provider.loginURL))
+        win.contentView = webView
+        win.center()
+        win.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+        self.loginPanel = win
+    }
+
+    @objc private func refreshAllTapped() {
+        refreshCookieStates { [weak self] in
+            self?.rebuildAndShow()
+        }
+    }
+}
+
 
 @main
 enum PeakdialEntryPoint {

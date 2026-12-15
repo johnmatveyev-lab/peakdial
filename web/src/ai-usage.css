@@ -1,0 +1,49 @@
+@import './site.css';
+
+.usage-hero{position:relative;min-height:100svh;display:flex;flex-direction:column;background:#102341 url('./assets/altitude.webp') center/cover no-repeat;overflow:clip;isolation:isolate}
+.usage-hero::after{content:"";position:absolute;inset:auto 0 0;height:160px;background:linear-gradient(to bottom,transparent,var(--page));pointer-events:none;z-index:1}
+.usage-grid{position:relative;z-index:3;flex:1;display:grid;grid-template-columns:44% 52%;justify-content:space-between;align-items:center;gap:4%;padding-block:clamp(14px,2vh,44px) clamp(44px,6vh,86px)}
+.usage-copy{text-shadow:0 3px 18px rgba(4,14,34,.62)}
+.usage-copy h1{font-size:clamp(46px,5vw,78px);line-height:1.02;letter-spacing:-.03em}
+.usage-copy>p{margin-top:16px;font-size:clamp(17px,1.4vw,21px);line-height:1.48;color:#edf4ff;max-width:26em}
+
+.usage-hud{padding:24px 26px;display:flex;flex-direction:column;gap:18px}
+.usage-hud-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.usage-hud-head strong{font-size:18px;letter-spacing:-.02em}
+.usage-hud-sub{font-size:13px;color:#b8d2ee}
+.provider-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.prov-card{padding:16px;border-radius:20px;background:rgba(6,16,34,.56);border:1px solid rgba(218,236,255,.18);display:flex;flex-direction:column;gap:10px;cursor:pointer;text-align:left;transition:transform .16s var(--ease),border-color .2s var(--ease),background .2s var(--ease)}
+.prov-card:hover{transform:translateY(-2px);border-color:rgba(240,248,255,.42)}
+.prov-card.active{background:linear-gradient(150deg,color-mix(in srgb,var(--p-ink) 16%,rgba(255,255,255,.12)),rgba(8,20,42,.68));border-color:color-mix(in srgb,var(--p-ink) 62%,transparent)}
+.prov-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.prov-name{font-size:15.5px;font-weight:700;display:flex;align-items:center;gap:8px}
+.prov-name i{width:9px;height:9px;border-radius:50%;background:var(--p-ink);box-shadow:0 0 10px var(--p-ink)}
+.prov-pct{font-size:13px;font-weight:700;color:var(--p-ink);font-variant-numeric:tabular-nums}
+.bar-row{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#bdd3ee}
+.bar-row>div{display:flex;justify-content:space-between}
+.bar-track{height:6px;border-radius:99px;background:rgba(215,234,255,.14);overflow:hidden}
+.bar-track span{display:block;height:100%;border-radius:99px;background:var(--p-ink)}
+
+.router-box{padding:16px 18px;border-radius:18px;background:rgba(39,226,160,.13);border:1px solid rgba(39,226,160,.42);display:flex;flex-direction:column;gap:5px}
+.router-box small{font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#27E2A0}
+.router-box strong{font-size:15.5px;color:#ffffff}
+.router-box span{font-size:13.5px;color:#d6e9fa;line-height:1.45}
+
+.usage-funnel-band{position:relative;overflow-x:clip;padding-block:clamp(56px,6vw,96px);background:radial-gradient(ellipse 60% 48% at 24% 36%,rgba(74,132,218,.16),transparent 70%),var(--page)}
+.usage-steps-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:28px}
+.usage-step{padding:22px 24px;display:flex;flex-direction:column;gap:8px}
+.usage-step small{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#27E2A0}
+.usage-step h3{font-size:20px;font-weight:680}
+.usage-step p{font-size:14.5px;color:#cfe0f6;line-height:1.5}
+
+.usage-cta{padding:clamp(28px,3.6vw,46px);display:grid;grid-template-columns:1.1fr .9fr;gap:30px;align-items:center;background:linear-gradient(150deg,rgba(255,255,255,.14) 0%,rgba(20,44,86,.48) 55%,rgba(7,16,34,.78) 100%)}
+.usage-cta h2{font-size:clamp(28px,2.8vw,44px);line-height:1.06}
+.usage-cta p{margin-top:12px;font-size:16px;color:#dbe9fa;line-height:1.52}
+.lead-row{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.lead-row input{flex:1;min-width:210px;padding:13px 16px;border-radius:14px;border:1px solid rgba(220,236,255,.26);background:rgba(8,20,42,.82);color:#fff;font:inherit}
+.lead-row button{padding:13px 22px;border-radius:14px;font-weight:700;color:#051426;background:linear-gradient(150deg,#fff,#27E2A0)}
+
+@media (max-width:960px){
+ .usage-grid,.usage-steps-grid,.usage-cta{grid-template-columns:1fr}
+ .provider-grid{grid-template-columns:1fr}
+}

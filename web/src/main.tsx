@@ -448,6 +448,7 @@ function Page(){
      <a href="/ai-scan">AI Scan</a>
      <a href="/audit">Website Audit</a>
      <a href="/aeo-geo">AEO &amp; GEO Audit</a>
+     <a href="/ai-usage">AI Usage Tracker</a>
      <a href={LINKS.privacy}>Privacy</a>
      <a href={LINKS.terms}>Terms</a>
      <a href={LINKS.support}>Support</a>

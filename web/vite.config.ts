@@ -12,7 +12,8 @@ export default defineConfig({
         main: resolve(__dirname, 'index.html'),
         aiScan: resolve(__dirname, 'ai-scan.html'),
         audit: resolve(__dirname, 'audit.html'),
-        aeoGeo: resolve(__dirname, 'aeo-geo.html')
+        aeoGeo: resolve(__dirname, 'aeo-geo.html'),
+        aiUsage: resolve(__dirname, 'ai-usage.html')
       },
       output: {
         manualChunks: { three: ['three'] }
