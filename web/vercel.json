@@ -4,6 +4,7 @@
   "outputDirectory": "dist",
   "rewrites": [
     { "source": "/ai-scan", "destination": "/ai-scan.html" },
-    { "source": "/audit", "destination": "/audit.html" }
+    { "source": "/audit", "destination": "/audit.html" },
+    { "source": "/aeo-geo", "destination": "/aeo-geo.html" }
   ]
 }
