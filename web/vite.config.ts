@@ -10,7 +10,8 @@ export default defineConfig({
     rollupOptions: {
       input: {
         main: resolve(__dirname, 'index.html'),
-        aiScan: resolve(__dirname, 'ai-scan.html')
+        aiScan: resolve(__dirname, 'ai-scan.html'),
+        audit: resolve(__dirname, 'audit.html')
       },
       output: {
         manualChunks: { three: ['three'] }

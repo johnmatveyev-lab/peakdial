@@ -3,6 +3,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
-    { "source": "/ai-scan", "destination": "/ai-scan.html" }
+    { "source": "/ai-scan", "destination": "/ai-scan.html" },
+    { "source": "/audit", "destination": "/audit.html" }
   ]
 }
