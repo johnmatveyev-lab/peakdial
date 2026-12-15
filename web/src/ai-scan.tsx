@@ -367,6 +367,26 @@ function AIScanPage() {
               </div>
 
               <div className="pro-cta-box">
+                <button
+                  type="button"
+                  className="scan-btn"
+                  style={{ width: '100%', justifyContent: 'center', marginBottom: '12px' }}
+                  onClick={async () => {
+                    try {
+                      const r = await fetch('/api/checkout', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ tierId: 'pro_advisor' }),
+                      });
+                      const d = await r.json();
+                      if (d.url) window.location.href = d.url;
+                    } catch {
+                      window.location.href = LINKS.macUrl;
+                    }
+                  }}
+                >
+                  <Sparkle weight="fill" /> Unlock PeakMaxx Pro — $4.99
+                </button>
                 <div className="store" role="group" aria-label="Download Peakmaxx">
                   <a className="store-btn store-mac" href={LINKS.macUrl} target="_blank" rel="noopener noreferrer">
                     <span className="store-icon" aria-hidden="true">

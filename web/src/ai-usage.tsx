@@ -75,9 +75,26 @@ function AIUsagePage() {
   const [email, setEmail] = useState('');
   const [joined, setJoined] = useState(false);
 
-  function handleJoin(e: FormEvent) {
+  async function handleJoin(e: FormEvent) {
     e.preventDefault();
     if (!email.trim()) return;
+    try {
+      const r = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tierId: 'pro_advisor',
+          email: email.trim(),
+        }),
+      });
+      const d = await r.json();
+      if (d.url) {
+        window.location.href = d.url;
+        return;
+      }
+    } catch {
+      // Fallback to waitlist confirmation
+    }
     setJoined(true);
   }
 
@@ -240,7 +257,7 @@ function AIUsagePage() {
                       placeholder="you@domain.com"
                       aria-label="Email for early access"
                     />
-                    <button type="submit"><Lightning weight="fill" /> Get Early Access</button>
+                    <button type="submit"><Lightning weight="fill" /> Unlock Pro Tracker — $4.99</button>
                   </form>
                 )}
               </div>

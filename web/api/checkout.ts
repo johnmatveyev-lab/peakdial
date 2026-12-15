@@ -1,20 +1,40 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
-const TIERS: Record<string, { name: string; amountCents: number; mode: 'payment' | 'subscription' }> = {
+const TIERS: Record<string, { name: string; priceId: string; amountCents: number; mode: 'payment' | 'subscription'; returnPath: string }> = {
+  pro_advisor: {
+    name: 'PeakMaxx Pro — AI Model Fit & Local LLM Advisor',
+    priceId: 'price_1Un0eREg9evyAoHbkPqPAc5k',
+    amountCents: 499,
+    mode: 'payment',
+    returnPath: '/ai-scan',
+  },
+  audit_fix_pack: {
+    name: 'PeakMaxx Full Website Audit & Fix Pack',
+    priceId: 'price_1Un0emEg9evyAoHbQlHBU7Ib',
+    amountCents: 2900,
+    mode: 'payment',
+    returnPath: '/audit',
+  },
   starter: {
-    name: 'Peakmaxx Starter AEO Pack (llms.txt + JSON-LD)',
+    name: 'PeakMaxx Starter AEO Pack (llms.txt + JSON-LD)',
+    priceId: 'price_1Un0etEg9evyAoHbU8EWMsUN',
     amountCents: 9900,
     mode: 'payment',
+    returnPath: '/aeo-geo',
   },
   peak: {
-    name: 'Peakmaxx Full Agentic AI Business Submission',
+    name: 'PeakMaxx Full Agentic AI Business Submission',
+    priceId: 'price_1Un0f8Eg9evyAoHb1HnUGukS',
     amountCents: 29900,
     mode: 'payment',
+    returnPath: '/aeo-geo',
   },
   monthly: {
-    name: 'Peakmaxx Ongoing Monthly GEO & AI Citation Tracking',
+    name: 'PeakMaxx Ongoing Monthly GEO & AI Citation Tracking',
+    priceId: 'price_1Un0fGEg9evyAoHb6vO7AMz8',
     amountCents: 14900,
     mode: 'subscription',
+    returnPath: '/aeo-geo',
   },
 };
 
@@ -37,25 +57,26 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
     return;
   }
 
-  const tier = TIERS[body.tierId || 'peak'] || TIERS.peak;
+  const tierKey = body.tierId || 'peak';
+  const tier = TIERS[tierKey] || TIERS.peak;
   const domain = String(body.domain || '').trim();
   const businessName = String(body.businessName || '').trim();
   const email = String(body.email || '').trim();
 
-  if (!businessName || !email) {
+  if (['starter', 'peak', 'monthly'].includes(tierKey) && (!businessName || !email)) {
     res.statusCode = 400;
     res.end(JSON.stringify({ error: 'Business name and email are required.' }));
     return;
   }
 
-  const stripeKey = process.env.STRIPE_SECRET_KEY;
+  const stripeKey = (process.env.STRIPE_SECRET_KEY || '').trim();
   if (!stripeKey) {
     res.statusCode = 200;
     res.end(
       JSON.stringify({
         configured: false,
         queued: true,
-        message: `Submission queued for ${businessName} (${domain}). Add STRIPE_SECRET_KEY in Vercel env to enable live Stripe Checkout redirect.`,
+        message: `Submission queued for ${businessName || 'PeakMaxx'} (${domain || 'web'}). Add STRIPE_SECRET_KEY in Vercel env to enable live Stripe Checkout redirect.`,
       })
     );
     return;
@@ -67,23 +88,14 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
   const params = new URLSearchParams();
   params.set('mode', tier.mode);
-  params.set('customer_email', email);
-  params.set('success_url', `${origin}/aeo-geo?checkout=success&domain=${encodeURIComponent(domain)}`);
-  params.set('cancel_url', `${origin}/aeo-geo?checkout=canceled#submit-ai`);
+  if (email) params.set('customer_email', email);
+  params.set('success_url', `${origin}${tier.returnPath}?checkout=success&tier=${encodeURIComponent(tierKey)}&domain=${encodeURIComponent(domain)}`);
+  params.set('cancel_url', `${origin}${tier.returnPath}?checkout=canceled`);
+  params.set('line_items[0][price]', tier.priceId);
   params.set('line_items[0][quantity]', '1');
-  params.set('line_items[0][price_data][currency]', 'usd');
-  params.set('line_items[0][price_data][unit_amount]', String(tier.amountCents));
-  params.set('line_items[0][price_data][product_data][name]', tier.name);
-  params.set(
-    'line_items[0][price_data][product_data][description]',
-    `Business: ${businessName} · Domain: ${domain}`
-  );
-  if (tier.mode === 'subscription') {
-    params.set('line_items[0][price_data][recurring][interval]', 'month');
-  }
-  params.set('metadata[businessName]', businessName);
-  params.set('metadata[domain]', domain);
-  params.set('metadata[tier]', body.tierId || 'peak');
+  if (businessName) params.set('metadata[businessName]', businessName);
+  if (domain) params.set('metadata[domain]', domain);
+  params.set('metadata[tier]', tierKey);
 
   try {
     const stripeRes = await fetch('https://api.stripe.com/v1/checkout/sessions', {

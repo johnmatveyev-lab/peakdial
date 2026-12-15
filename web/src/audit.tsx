@@ -105,9 +105,27 @@ function AuditPage() {
     window.setTimeout(() => setCopied(false), 1800);
   }
 
-  function submitLead(e: FormEvent) {
+  async function submitLead(e: FormEvent) {
     e.preventDefault();
     if (!leadEmail.trim()) return;
+    try {
+      const r = await fetch('/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tierId: 'audit_fix_pack',
+          email: leadEmail.trim(),
+          domain: report.telemetry.url,
+        }),
+      });
+      const d = await r.json();
+      if (d.url) {
+        window.location.href = d.url;
+        return;
+      }
+    } catch {
+      // Fallback to queued confirmation
+    }
     setLeadSent(true);
   }
 
@@ -274,7 +292,7 @@ function AuditPage() {
                       aria-label="Your work email"
                     />
                     <button type="submit" className="lead-submit">
-                      <Lightning weight="fill" /> Send My Full Fix Blueprint
+                      <Lightning weight="fill" /> Get Full Fix Blueprint — $29
                     </button>
                   </form>
                 )}
