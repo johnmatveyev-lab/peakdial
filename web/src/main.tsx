@@ -1,6 +1,6 @@
 import {createRoot} from 'react-dom/client';
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
-import {AppleLogo,DeviceMobile,Laptop,ArrowUpRight,Play,HandPointing,Cpu,Memory,HardDrive,Speedometer,Plus,Minus,ArrowUp,X,Pause} from '@phosphor-icons/react';
+import {AppleLogo,DeviceMobile,Laptop,ArrowUpRight,Play,HandPointing,Cpu,Memory,HardDrive,Speedometer,Plus,Minus,ArrowUp,X,Pause,Sparkle,GlobeHemisphereWest,Robot,ChartBar} from '@phosphor-icons/react';
 import icon from './assets/icon.png';
 import {HUD} from './Instrument';
 import {ScrollDialShowcase} from './Dial3D';
@@ -404,6 +404,53 @@ function Page(){
    </section>
    <ScrollDialShowcase/>
    <Guide/>
+   <section className="suite-band" id="suite">
+    <div className="suite wrap">
+     <div className="suite-head">
+      <span className="section-eyebrow"><Sparkle weight="fill"/>Peakmaxx Intelligence Suite</span>
+      <h2>More than gauges.<br/>Max your entire AI stack.</h2>
+      <p>Every tool built on the same instant diagnostic engine—run free scans in seconds or unlock full automation.</p>
+     </div>
+     <div className="suite-grid">
+      <a className="suite-card glass-surface" href="/ai-scan">
+       <div className="suite-card-top">
+        <span className="guide-icon" aria-hidden="true"><Cpu weight="bold"/></span>
+        <span className="suite-tag">Free Scan · Pro Upgrade</span>
+       </div>
+       <h3>AI Model Advisor</h3>
+       <p>Scan your CPU, unified memory, and GPU to see which local LLMs (Llama, Qwen Coder, DeepSeek-R1, Gemma) run fastest on your machine.</p>
+       <span className="suite-cta">Scan my hardware <ArrowUpRight weight="bold"/></span>
+      </a>
+      <a className="suite-card glass-surface" href="/audit">
+       <div className="suite-card-top">
+        <span className="guide-icon" aria-hidden="true"><GlobeHemisphereWest weight="bold"/></span>
+        <span className="suite-tag">Live URL Scanner</span>
+       </div>
+       <h3>Website Speed &amp; SEO Audit</h3>
+       <p>Paste any URL for an instant server-side audit of TTFB, compression, security headers, metadata, and prioritized NVIDIA NIM fixes.</p>
+       <span className="suite-cta">Audit my website <ArrowUpRight weight="bold"/></span>
+      </a>
+      <a className="suite-card glass-surface" href="/aeo-geo">
+       <div className="suite-card-top">
+        <span className="guide-icon" aria-hidden="true"><Robot weight="bold"/></span>
+        <span className="suite-tag">AEO · GEO · Agentic AI</span>
+       </div>
+       <h3>AEO &amp; GEO AI Readiness</h3>
+       <p>Check GPTBot, ClaudeBot, PerplexityBot, Gemini, /llms.txt, and JSON-LD—then submit your business to rank at Peak across agentic AI.</p>
+       <span className="suite-cta">Check AI visibility <ArrowUpRight weight="bold"/></span>
+      </a>
+      <a className="suite-card glass-surface" href="/ai-usage">
+       <div className="suite-card-top">
+        <span className="guide-icon" aria-hidden="true"><ChartBar weight="bold"/></span>
+        <span className="suite-tag">Claude · ChatGPT · Grok · Gemini</span>
+       </div>
+       <h3>AI Subscription Usage</h3>
+       <p>Track 5-hour rolling limits, weekly caps, reset countdowns, and token totals across all four AI subscriptions via local session cookies.</p>
+       <span className="suite-cta">Track my limits <ArrowUpRight weight="bold"/></span>
+      </a>
+     </div>
+    </div>
+   </section>
    <section className="faq-band" id="faq">
     <div className="faq wrap" ref={faqRef}>
      <div className="faq-intro">
