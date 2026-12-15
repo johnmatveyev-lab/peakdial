@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { useRef, useState, type FormEvent } from 'react';
-import { Check, Copy, Lightning, ShieldCheck } from '@phosphor-icons/react';
+import { Check, Copy, Lightning, ShieldCheck, Sparkle } from '@phosphor-icons/react';
 import { arc, colors, type Rating } from './model';
 import { SiteNav, SiteFooter, useAlpineParallax } from './SiteChrome';
 import './audit.css';
