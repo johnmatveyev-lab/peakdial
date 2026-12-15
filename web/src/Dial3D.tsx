@@ -30,9 +30,9 @@ export const TIER_STOPS:TierStop[]=[
   ram:'19.5 GB free',
   disk:'340 GB SSD',
   thermal:'Cool',
-  rotY:-0.28,
-  rotX:0.12,
-  camZ:6.85
+  rotY:-0.26,
+  rotX:0.11,
+  camZ:6.18
  },
  {
   rating:'Good',
@@ -47,7 +47,7 @@ export const TIER_STOPS:TierStop[]=[
   thermal:'Cool',
   rotY:-0.05,
   rotX:0.05,
-  camZ:6.65
+  camZ:6.02
  },
  {
   rating:'Busy',
@@ -61,8 +61,8 @@ export const TIER_STOPS:TierStop[]=[
   disk:'170 MB/s',
   thermal:'Warm',
   rotY:0.18,
-  rotX:0.09,
-  camZ:6.50
+  rotX:0.08,
+  camZ:5.90
  },
  {
   rating:'Slow',
@@ -75,14 +75,16 @@ export const TIER_STOPS:TierStop[]=[
   ram:'1.2 GB free',
   disk:'108 MB/s',
   thermal:'Hot',
-  rotY:0.31,
-  rotX:-0.06,
-  camZ:6.38
+  rotY:0.28,
+  rotX:-0.05,
+  camZ:5.80
  }
 ];
 
 const START_DEG=-118;
 const SWEEP_DEG=236;
+const MAX_DRAG_YAW=Math.PI/4; // ±45 deg
+const MAX_DRAG_PITCH=(28*Math.PI)/180; // ±28 deg
 const ZONE_FRACS:[Rating,number,number][]=[
  ['Slow',0,0.40],
  ['Busy',0.40,0.65],
@@ -91,7 +93,8 @@ const ZONE_FRACS:[Rating,number,number][]=[
 ];
 
 function lerp(a:number,b:number,t:number){return a+(b-a)*t}
-function clamp01(v:number){return Math.min(1,Math.max(0,v))}
+function clamp(v:number,lo:number,hi:number){return Math.min(hi,Math.max(lo,v))}
+function clamp01(v:number){return clamp(v,0,1)}
 function scoreToColorHex(score:number):string{
  if(score>=85)return colors.Peak;
  if(score>=65)return colors.Good;
@@ -128,43 +131,51 @@ function createStudioEnvironment(renderer:THREE.WebGLRenderer):THREE.Texture{
  const pmrem=new THREE.PMREMGenerator(renderer);
  pmrem.compileEquirectangularShader();
  const envScene=new THREE.Scene();
- envScene.background=new THREE.Color('#061022');
+ envScene.background=new THREE.Color('#07142b');
 
- const skyGeo=new THREE.SphereGeometry(20,32,20);
+ const skyGeo=new THREE.SphereGeometry(20,36,24);
  const skyCanvas=document.createElement('canvas');
  skyCanvas.width=512;
  skyCanvas.height=256;
  const ctx=skyCanvas.getContext('2d');
  if(ctx){
   const g=ctx.createLinearGradient(0,0,0,256);
-  g.addColorStop(0,'#0b1d42');
-  g.addColorStop(0.36,'#1f4888');
-  g.addColorStop(0.50,'#ffb686');
-  g.addColorStop(0.58,'#d1776a');
-  g.addColorStop(0.70,'#112445');
-  g.addColorStop(1,'#040a16');
+  g.addColorStop(0,'#102b5e');
+  g.addColorStop(0.28,'#2c62b5');
+  g.addColorStop(0.46,'#84beff');
+  g.addColorStop(0.52,'#ffc394');
+  g.addColorStop(0.60,'#e08572');
+  g.addColorStop(0.74,'#16325f');
+  g.addColorStop(1,'#050d1c');
   ctx.fillStyle=g;
   ctx.fillRect(0,0,512,256);
 
-  // Soft studio highlight strips for crisp machined bezel reflections
-  const spec1=ctx.createRadialGradient(130,68,8,130,68,95);
-  spec1.addColorStop(0,'rgba(225,244,255,0.95)');
-  spec1.addColorStop(1,'rgba(225,244,255,0)');
+  // High-luminance cool overhead studio softbox for crisp Liquid Glass bevels
+  const spec1=ctx.createRadialGradient(132,56,10,132,56,112);
+  spec1.addColorStop(0,'rgba(255,255,255,1)');
+  spec1.addColorStop(0.45,'rgba(218,242,255,0.88)');
+  spec1.addColorStop(1,'rgba(218,242,255,0)');
   ctx.fillStyle=spec1;
   ctx.fillRect(0,0,512,256);
 
-  const spec2=ctx.createRadialGradient(385,126,6,385,126,88);
-  spec2.addColorStop(0,'rgba(255,196,152,0.75)');
-  spec2.addColorStop(1,'rgba(255,196,152,0)');
+  // Warm alpenglow horizon studio bounce on right edge
+  const spec2=ctx.createRadialGradient(392,126,10,392,126,105);
+  spec2.addColorStop(0,'rgba(255,220,185,0.95)');
+  spec2.addColorStop(0.5,'rgba(255,178,136,0.65)');
+  spec2.addColorStop(1,'rgba(255,178,136,0)');
   ctx.fillStyle=spec2;
   ctx.fillRect(0,0,512,256);
+
+  // Crisp narrow specular ribbon for sweeping refraction across molten glass rims
+  ctx.fillStyle='rgba(240,250,255,0.85)';
+  ctx.fillRect(58,28,160,12);
  }
  const skyTex=new THREE.CanvasTexture(skyCanvas);
  skyTex.colorSpace=THREE.SRGBColorSpace;
  const skyMat=new THREE.MeshBasicMaterial({map:skyTex,side:THREE.BackSide});
  envScene.add(new THREE.Mesh(skyGeo,skyMat));
 
- const rt=pmrem.fromScene(envScene,0.035);
+ const rt=pmrem.fromScene(envScene,0.032);
  skyGeo.dispose();
  skyMat.dispose();
  skyTex.dispose();
@@ -180,47 +191,166 @@ function createDialFaceTexture():THREE.CanvasTexture{
  const ctx=c.getContext('2d')!;
  const cx=size/2, cy=size/2;
 
- // Recessed sapphire-slate radial face matching Instrument.tsx
- const bg=ctx.createRadialGradient(cx*0.94,cy*0.74,size*0.03,cx,cy,size*0.5);
- bg.addColorStop(0,'#2b4162');
- bg.addColorStop(0.55,'#0f1c32');
- bg.addColorStop(0.88,'#071224');
+ const bg=ctx.createRadialGradient(cx*0.92,cy*0.72,size*0.03,cx,cy,size*0.5);
+ bg.addColorStop(0,'#2e476b');
+ bg.addColorStop(0.52,'#101f38');
+ bg.addColorStop(0.86,'#071225');
  bg.addColorStop(1,'#040a16');
  ctx.fillStyle=bg;
  ctx.fillRect(0,0,size,size);
 
- // Fine concentric brushed instrument rings
  for(let r=90;r<465;r+=26){
   ctx.beginPath();
   ctx.arc(cx,cy,r,0,Math.PI*2);
-  ctx.strokeStyle=r===332||r===425?'rgba(198,224,255,0.12)':'rgba(180,212,255,0.035)';
+  ctx.strokeStyle=r===332||r===425?'rgba(205,230,255,0.14)':'rgba(184,216,255,0.04)';
   ctx.lineWidth=r===332?2:1.2;
   ctx.stroke();
  }
 
- // Subtle scale numerals along inner track (0, 40, 65, 85, 100)
  const marks:[number,string][]=[[0,'0'],[40,'40'],[65,'65'],[85,'85'],[100,'100']];
- ctx.font='600 32px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+ ctx.font='700 36px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
  ctx.textAlign='center';
  ctx.textBaseline='middle';
- ctx.fillStyle='rgba(205,224,250,0.44)';
+ ctx.fillStyle='rgba(242,248,255,0.92)';
  for(const [val,label] of marks){
   const deg=START_DEG+SWEEP_DEG*(val/100);
   const rad=(deg-90)*Math.PI/180;
-  const rx=cx+Math.cos(rad)*286;
-  const ry=cy+Math.sin(rad)*286;
+  const rx=cx+Math.cos(rad)*284;
+  const ry=cy+Math.sin(rad)*284;
   ctx.fillText(label,rx,ry);
  }
 
- // Bottom instrument caption
- ctx.font='600 26px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
- ctx.fillStyle='rgba(210,228,255,0.42)';
+ ctx.font='700 28px -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif';
+ ctx.fillStyle='rgba(218,236,255,0.78)';
  ctx.fillText('SYSTEM SCORE',cx,cy+232);
 
  const tex=new THREE.CanvasTexture(c);
  tex.colorSpace=THREE.SRGBColorSpace;
  tex.anisotropy=8;
  return tex;
+}
+
+function createCrystalGlareTexture():THREE.CanvasTexture{
+ const size=512;
+ const c=document.createElement('canvas');
+ c.width=size;
+ c.height=size;
+ const ctx=c.getContext('2d')!;
+
+ ctx.save();
+ ctx.translate(size/2,size/2);
+ ctx.rotate(-0.56);
+ // Primary broad liquid crystal glare sweep
+ const band=ctx.createLinearGradient(-size*0.5,0,size*0.5,0);
+ band.addColorStop(0,'rgba(255,255,255,0)');
+ band.addColorStop(0.32,'rgba(205,236,255,0.06)');
+ band.addColorStop(0.45,'rgba(248,252,255,0.48)');
+ band.addColorStop(0.50,'rgba(255,255,255,0.72)');
+ band.addColorStop(0.56,'rgba(200,234,255,0.18)');
+ band.addColorStop(0.68,'rgba(255,198,162,0.12)');
+ band.addColorStop(0.76,'rgba(255,255,255,0)');
+ band.addColorStop(1,'rgba(255,255,255,0)');
+ ctx.fillStyle=band;
+ ctx.fillRect(-size,-size,size*2,size*2);
+
+ // Thin secondary optical caustic streak
+ const streak=ctx.createLinearGradient(-size*0.5,0,size*0.5,0);
+ streak.addColorStop(0,'rgba(255,255,255,0)');
+ streak.addColorStop(0.62,'rgba(255,255,255,0)');
+ streak.addColorStop(0.65,'rgba(235,248,255,0.34)');
+ streak.addColorStop(0.68,'rgba(255,255,255,0)');
+ streak.addColorStop(1,'rgba(255,255,255,0)');
+ ctx.fillStyle=streak;
+ ctx.fillRect(-size,-size,size*2,size*2);
+ ctx.restore();
+
+ // Radial mask so glare tapers gently toward the crystal rim
+ const mask=ctx.createRadialGradient(size/2,size/2,size*0.08,size/2,size/2,size*0.49);
+ mask.addColorStop(0,'rgba(255,255,255,1)');
+ mask.addColorStop(0.78,'rgba(255,255,255,0.85)');
+ mask.addColorStop(1,'rgba(255,255,255,0)');
+ ctx.globalCompositeOperation='destination-in';
+ ctx.fillStyle=mask;
+ ctx.fillRect(0,0,size,size);
+
+ const tex=new THREE.CanvasTexture(c);
+ tex.colorSpace=THREE.SRGBColorSpace;
+ tex.wrapS=THREE.ClampToEdgeWrapping;
+ tex.wrapT=THREE.ClampToEdgeWrapping;
+ return tex;
+}
+
+function createBeveledDepthRingGeo(
+ innerR:number,
+ outerR:number,
+ thickness:number,
+ bevel:number,
+ radialSegs=128
+):THREE.LatheGeometry{
+ const half=thickness*0.5;
+ const b=Math.min(bevel,half*0.46,(outerR-innerR)*0.42);
+ const pts=[
+  new THREE.Vector2(innerR,-half+b),
+  new THREE.Vector2(innerR+b,-half),
+  new THREE.Vector2(outerR-b,-half),
+  new THREE.Vector2(outerR,-half+b),
+  new THREE.Vector2(outerR,half-b),
+  new THREE.Vector2(outerR-b,half),
+  new THREE.Vector2(innerR+b,half),
+  new THREE.Vector2(innerR,half-b),
+  new THREE.Vector2(innerR,-half+b)
+ ];
+ const geo=new THREE.LatheGeometry(pts,radialSegs);
+ geo.rotateX(Math.PI/2);
+ geo.computeVertexNormals();
+ return geo;
+}
+
+function createDomedDiscGeometry(radius:number,sphereR:number,radialSegs=64,ringSegs=20):THREE.BufferGeometry{
+ const geo=new THREE.BufferGeometry();
+ const positions:number[]=[];
+ const uvs:number[]=[];
+ const indices:number[]=[];
+ const baseZ=Math.sqrt(Math.max(0.01,sphereR*sphereR-radius*radius));
+
+ // Center vertex
+ positions.push(0,0,sphereR-baseZ);
+ uvs.push(0.5,0.5);
+
+ for(let rIdx=1;rIdx<=ringSegs;rIdx++){
+  const r=(radius*rIdx)/ringSegs;
+  const z=Math.sqrt(Math.max(0.01,sphereR*sphereR-r*r))-baseZ;
+  for(let aIdx=0;aIdx<=radialSegs;aIdx++){
+   const a=(aIdx/radialSegs)*Math.PI*2;
+   const x=Math.cos(a)*r;
+   const y=Math.sin(a)*r;
+   positions.push(x,y,z);
+   // Clean planar UVs -> zero polar swirl on diagonal optical reflections
+   uvs.push(0.5+(x/(radius*2)),0.5+(y/(radius*2)));
+  }
+ }
+
+ const stride=radialSegs+1;
+ for(let aIdx=0;aIdx<radialSegs;aIdx++){
+  indices.push(0,1+aIdx,1+aIdx+1);
+ }
+ for(let rIdx=1;rIdx<ringSegs;rIdx++){
+  const row0=1+(rIdx-1)*stride;
+  const row1=1+rIdx*stride;
+  for(let aIdx=0;aIdx<radialSegs;aIdx++){
+   const a=row0+aIdx;
+   const b=row1+aIdx;
+   const c=row1+aIdx+1;
+   const d=row0+aIdx+1;
+   indices.push(a,b,c,a,c,d);
+  }
+ }
+
+ geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+ geo.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+ geo.setIndex(indices);
+ geo.computeVertexNormals();
+ return geo;
 }
 
 function buildArcGeometry(radius:number,tubeRadius:number,fromDeg:number,toDeg:number,segments=64):THREE.TubeGeometry{
@@ -237,6 +367,7 @@ function buildArcGeometry(radius:number,tubeRadius:number,fromDeg:number,toDeg:n
 
 interface DialCanvasProps{
  progressRef:React.MutableRefObject<number>;
+ enterRef:React.MutableRefObject<number>;
  reducedMotion:boolean;
  activeStop:TierStop;
  displayScore:number;
@@ -253,12 +384,12 @@ function FallbackDial({score,rating}:{score:number;rating:Rating}){
      <stop stopColor="#3a5275"/><stop offset=".68" stopColor="#101d32"/><stop offset="1" stopColor="#050d1c"/>
     </radialGradient>
     <linearGradient id="dial3d-fb-rim" x1=".2" y1="0" x2=".8" y2="1">
-     <stop stopColor="#e3f0ff" stopOpacity=".9"/><stop offset=".45" stopColor="#6884a8" stopOpacity=".5"/>
-     <stop offset=".78" stopColor="#0d1b2f"/><stop offset="1" stopColor="#94b5d8" stopOpacity=".65"/>
+     <stop stopColor="#f2f9ff" stopOpacity=".95"/><stop offset=".45" stopColor="#88b4e2" stopOpacity=".58"/>
+     <stop offset=".78" stopColor="#142946"/><stop offset="1" stopColor="#a4c9ee" stopOpacity=".72"/>
     </linearGradient>
    </defs>
-   <circle cx="50" cy="50" r="48" fill="#071223" stroke="url(#dial3d-fb-rim)" strokeWidth="2.2"/>
-   <circle cx="50" cy="50" r="44.8" fill="url(#dial3d-fb-face)" stroke="#cde2ff" strokeOpacity=".22" strokeWidth=".7"/>
+   <circle cx="50" cy="50" r="48" fill="#071223" stroke="url(#dial3d-fb-rim)" strokeWidth="2.4"/>
+   <circle cx="50" cy="50" r="44.8" fill="url(#dial3d-fb-face)" stroke="#d8ebff" strokeOpacity=".34" strokeWidth=".8"/>
    {ZONE_FRACS.map(([r,a,b])=><path key={r} fill="none" d={arc(40.2,START_DEG+SWEEP_DEG*a,START_DEG+SWEEP_DEG*b)} stroke={colors[r]} strokeOpacity=".26" strokeWidth="5.2"/>)}
    {ticks.map((d,i)=><path key={d} d={'M'+polar(31.2+(i%2)*2.4,d).join(' ')+'L'+polar(36.4,d).join(' ')} stroke="white" strokeOpacity={i%2?.45:.9} strokeWidth={i%2?.65:1.1}/>)}
    <path fill="none" d={arc(40.2,START_DEG,START_DEG+SWEEP_DEG*Math.max(.02,ratio))} stroke={color} strokeWidth="5.6" strokeLinecap="round"/>
@@ -270,9 +401,27 @@ function FallbackDial({score,rating}:{score:number;rating:Rating}){
  </div>;
 }
 
-function Dial3DCanvas({progressRef,reducedMotion,activeStop,displayScore}:DialCanvasProps){
+function Dial3DCanvas({progressRef,enterRef,reducedMotion,activeStop,displayScore}:DialCanvasProps){
  const hostRef=useRef<HTMLDivElement>(null);
- const pointerRef=useRef({tx:0,ty:0,cx:0,cy:0,down:false});
+ const interactRef=useRef({
+  hoverTx:0,
+  hoverTy:0,
+  hoverCx:0,
+  hoverCy:0,
+  dragging:false,
+  pointerId:-1,
+  startX:0,
+  startY:0,
+  dragBaseX:0,
+  dragBaseY:0,
+  dragTargetX:0,
+  dragTargetY:0,
+  dragX:0,
+  dragY:0,
+  velX:0,
+  velY:0
+ });
+ const [draggingUI,setDraggingUI]=useState(false);
  const [webglFailed,setWebglFailed]=useState(false);
 
  useEffect(()=>{
@@ -290,7 +439,7 @@ function Dial3DCanvas({progressRef,reducedMotion,activeStop,displayScore}:DialCa
   THREE.ColorManagement.enabled=true;
   renderer.outputColorSpace=THREE.SRGBColorSpace;
   renderer.toneMapping=THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure=1.18;
+  renderer.toneMappingExposure=1.38;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   renderer.domElement.className='dial3d-canvas';
   renderer.domElement.setAttribute('aria-hidden','true');
@@ -300,23 +449,27 @@ function Dial3DCanvas({progressRef,reducedMotion,activeStop,displayScore}:DialCa
   const envTex=createStudioEnvironment(renderer);
   scene.environment=envTex;
 
-  const camera=new THREE.PerspectiveCamera(32,1,0.1,40);
-  camera.position.set(0,0.06,5.55);
+  const camera=new THREE.PerspectiveCamera(34,1,0.1,40);
+  camera.position.set(0,0.04,7.1);
 
-  // Lighting: cool alpine key + warm alpenglow rim + dynamic needle-tip accent
-  const keyLight=new THREE.DirectionalLight('#d8ebff',2.2);
-  keyLight.position.set(-3.2,4.1,5.2);
+  // Alpine twilight key + warm alpenglow caustic rim + orbit-coupled specular highlight + needle-tip accent
+  const keyLight=new THREE.DirectionalLight('#e3f2ff',2.4);
+  keyLight.position.set(-3.4,4.4,5.4);
   scene.add(keyLight);
 
-  const rimLight=new THREE.DirectionalLight('#ff9e72',1.55);
-  rimLight.position.set(4.0,1.8,-2.2);
+  const rimLight=new THREE.DirectionalLight('#ffab78',1.85);
+  rimLight.position.set(4.4,1.9,-2.0);
   scene.add(rimLight);
 
-  const fillLight=new THREE.HemisphereLight('#5c8de0','#081222',0.9);
+  const causticLight=new THREE.PointLight('#d8f0ff',2.8,7.5,1.4);
+  causticLight.position.set(-1.6,2.1,2.6);
+  scene.add(causticLight);
+
+  const fillLight=new THREE.HemisphereLight('#78aeff','#081428',1.05);
   scene.add(fillLight);
 
-  const needleGlow=new THREE.PointLight('#27E2A0',2.4,4.2,1.6);
-  needleGlow.position.set(0.8,0.8,0.65);
+  const needleGlow=new THREE.PointLight('#27E2A0',2.5,4.4,1.5);
+  needleGlow.position.set(0.8,0.8,0.68);
   scene.add(needleGlow);
 
   // Root instrument assembly
@@ -326,81 +479,109 @@ function Dial3DCanvas({progressRef,reducedMotion,activeStop,displayScore}:DialCa
   const disposables:{dispose:()=>void}[]=[];
   const track=<T extends {dispose:()=>void}>(x:T):T=>{disposables.push(x);return x};
 
-  // 1. Machined anodized chassis (LatheGeometry around Z -> rotated to face +Z)
+  // 1. Machined anodized sapphire-graphite inner chassis (opaque so crystal transmission refracts cleanly)
   const housingPts=[
    new THREE.Vector2(0.0,-0.34),
-   new THREE.Vector2(1.42,-0.34),
-   new THREE.Vector2(1.58,-0.22),
-   new THREE.Vector2(1.62,0.02),
-   new THREE.Vector2(1.60,0.17),
-   new THREE.Vector2(1.52,0.24),
-   new THREE.Vector2(1.42,0.22),
-   new THREE.Vector2(1.37,0.04),
+   new THREE.Vector2(1.40,-0.34),
+   new THREE.Vector2(1.56,-0.22),
+   new THREE.Vector2(1.60,0.02),
+   new THREE.Vector2(1.58,0.16),
+   new THREE.Vector2(1.50,0.23),
+   new THREE.Vector2(1.40,0.21),
+   new THREE.Vector2(1.36,0.04),
    new THREE.Vector2(1.34,-0.06),
    new THREE.Vector2(0.0,-0.06)
   ];
   const housingGeo=track(new THREE.LatheGeometry(housingPts,96));
   housingGeo.rotateX(Math.PI/2);
   const housingMat=track(new THREE.MeshStandardMaterial({
-   color:'#1c2b43',
-   metalness:0.86,
-   roughness:0.24,
-   envMapIntensity:1.35
+   color:'#192c49',
+   metalness:0.84,
+   roughness:0.20,
+   envMapIntensity:1.55
   }));
   dialGroup.add(new THREE.Mesh(housingGeo,housingMat));
 
-  // 2. Precision chamfered platinum outer rim
-  const rimGeo=track(new THREE.TorusGeometry(1.525,0.042,24,108));
-  const rimMat=track(new THREE.MeshPhysicalMaterial({
-   color:'#a8c7ec',
-   metalness:0.9,
-   roughness:0.15,
+  // 2. Sculpted molten Liquid Glass outer bezel collar (refractive + iridescent double-bevel)
+  const glassBezelGeo=track(new THREE.TorusGeometry(1.54,0.088,32,128));
+  const glassBezelMat=track(new THREE.MeshPhysicalMaterial({
+   color:'#e8f5ff',
+   metalness:0.06,
+   roughness:0.035,
+   transmission:0.86,
+   thickness:0.52,
+   ior:1.52,
+   reflectivity:1,
+   specularIntensity:1.9,
+   specularColor:new THREE.Color('#ffffff'),
    clearcoat:1,
-   clearcoatRoughness:0.08,
-   envMapIntensity:1.6
+   clearcoatRoughness:0.02,
+   iridescence:0.48,
+   iridescenceIOR:1.38,
+   iridescenceThicknessRange:[140,450],
+   attenuationColor:new THREE.Color('#7dc2ff'),
+   attenuationDistance:2.2,
+   envMapIntensity:2.35
   }));
-  const rimMesh=new THREE.Mesh(rimGeo,rimMat);
-  rimMesh.position.z=0.22;
-  dialGroup.add(rimMesh);
+  const glassBezel=new THREE.Mesh(glassBezelGeo,glassBezelMat);
+  glassBezel.position.z=0.19;
+  dialGroup.add(glassBezel);
 
-  // 3. Recessed sapphire-slate dial face with concentric graduations
+  // Fine bright brushed-silver metallic bezel fillet catching crisp rim highlights
+  const rimFilletGeo=track(new THREE.TorusGeometry(1.52,0.024,24,128));
+  const rimFilletMat=track(new THREE.MeshPhysicalMaterial({
+   color:'#f4f8fc',
+   emissive:'#c6d8ec',
+   emissiveIntensity:0.16,
+   metalness:0.94,
+   roughness:0.05,
+   clearcoat:1,
+   clearcoatRoughness:0.02,
+   iridescence:0.22,
+   envMapIntensity:2.6
+  }));
+  const rimFillet=new THREE.Mesh(rimFilletGeo,rimFilletMat);
+  rimFillet.position.z=0.255;
+  dialGroup.add(rimFillet);
+
+  // 3. Recessed sapphire-slate dial face with concentric graduations (opaque for optical transmission)
   const faceTex=track(createDialFaceTexture());
   const faceGeo=track(new THREE.CircleGeometry(1.37,96));
   const faceMat=track(new THREE.MeshStandardMaterial({
    map:faceTex,
-   metalness:0.25,
-   roughness:0.46,
-   envMapIntensity:0.75
+   metalness:0.24,
+   roughness:0.44,
+   envMapIntensity:0.85
   }));
   const faceMesh=new THREE.Mesh(faceGeo,faceMat);
   faceMesh.position.z=-0.045;
   dialGroup.add(faceMesh);
 
-  // 4. Four background zone arcs (Slow / Busy / Good / Peak)
+  // 4. Four vibrant background zone arcs
+  const baseWellColor=new THREE.Color('#0c1a30');
   for(const [r,a,b] of ZONE_FRACS){
    const gap=0.008;
    const fromD=START_DEG+SWEEP_DEG*(a+(a>0?gap:0));
    const toD=START_DEG+SWEEP_DEG*(b-(b<1?gap:0));
-   const zGeo=track(buildArcGeometry(1.17,0.052,fromD,toD,32));
+   const zGeo=track(buildArcGeometry(1.17,0.056,fromD,toD,32));
+   const vividZone=baseWellColor.clone().lerp(new THREE.Color(colors[r]),0.62);
    const zMat=track(new THREE.MeshStandardMaterial({
-    color:colors[r],
+    color:vividZone,
     emissive:colors[r],
-    emissiveIntensity:0.18,
-    metalness:0.2,
-    roughness:0.35,
-    transparent:true,
-    opacity:0.32
+    emissiveIntensity:0.42,
+    metalness:0.12,
+    roughness:0.26
    }));
    const zMesh=new THREE.Mesh(zGeo,zMat);
-   zMesh.position.z=0.012;
+   zMesh.position.z=0.014;
    dialGroup.add(zMesh);
   }
 
-  // 5. Physical 3D metallic tick marks (17 graduations)
-  const majorTickGeo=track(new THREE.BoxGeometry(0.022,0.145,0.03));
-  const minorTickGeo=track(new THREE.BoxGeometry(0.013,0.082,0.024));
-  const majorTickMat=track(new THREE.MeshStandardMaterial({color:'#f2f8ff',metalness:0.75,roughness:0.18,emissive:'#9ec4ff',emissiveIntensity:0.15}));
-  const minorTickMat=track(new THREE.MeshStandardMaterial({color:'#9ab5d8',metalness:0.65,roughness:0.28}));
+  // 5. Physical 3D metallic tick marks (17 crisp luminous graduations)
+  const majorTickGeo=track(new THREE.BoxGeometry(0.025,0.155,0.036));
+  const minorTickGeo=track(new THREE.BoxGeometry(0.014,0.086,0.026));
+  const majorTickMat=track(new THREE.MeshStandardMaterial({color:'#ffffff',metalness:0.72,roughness:0.12,emissive:'#d8ecff',emissiveIntensity:0.52}));
+  const minorTickMat=track(new THREE.MeshStandardMaterial({color:'#c8def8',metalness:0.60,roughness:0.20,emissive:'#8cb8ec',emissiveIntensity:0.24}));
   for(let i=0;i<17;i++){
    const deg=START_DEG+i*(SWEEP_DEG/16);
    const rad=(90-deg)*Math.PI/180;
@@ -412,25 +593,24 @@ function Dial3DCanvas({progressRef,reducedMotion,activeStop,displayScore}:DialCa
    dialGroup.add(tick);
   }
 
-  // 6. Active glowing progress arc — built with fixed 96-segment mesh updated via smooth scale/drawRange
+  // 6. Active glowing progress arc
   const ACTIVE_SEGS=96;
   const fullActiveGeo=track(buildArcGeometry(1.17,0.058,START_DEG,START_DEG+SWEEP_DEG,ACTIVE_SEGS));
   const activeArcMat=track(new THREE.MeshStandardMaterial({
    color:'#27E2A0',
    emissive:'#27E2A0',
-   emissiveIntensity:0.52,
-   metalness:0.08,
-   roughness:0.28
+   emissiveIntensity:1.25,
+   metalness:0.05,
+   roughness:0.14
   }));
   const activeArcMesh=new THREE.Mesh(fullActiveGeo,activeArcMat);
-  activeArcMesh.position.z=0.03;
+  activeArcMesh.position.z=0.032;
   dialGroup.add(activeArcMesh);
 
-  // Rounded glowing start & tip caps for the active arc
   const capGeo=track(new THREE.SphereGeometry(0.058,18,14));
   const startCap=new THREE.Mesh(capGeo,activeArcMat);
   const startRad=(90-START_DEG)*Math.PI/180;
-  startCap.position.set(Math.cos(startRad)*1.17,Math.sin(startRad)*1.17,0.03);
+  startCap.position.set(Math.cos(startRad)*1.17,Math.sin(startRad)*1.17,0.032);
   dialGroup.add(startCap);
 
   const endCap=new THREE.Mesh(capGeo,activeArcMat);
@@ -438,7 +618,7 @@ function Dial3DCanvas({progressRef,reducedMotion,activeStop,displayScore}:DialCa
 
   // 7. Sculpted 3D tapered needle + machined hub
   const needlePivot=new THREE.Group();
-  needlePivot.position.z=0.075;
+  needlePivot.position.z=0.078;
   dialGroup.add(needlePivot);
 
   const bladeShape=new THREE.Shape();
@@ -453,11 +633,11 @@ function Dial3DCanvas({progressRef,reducedMotion,activeStop,displayScore}:DialCa
   const bladeGeo=track(new THREE.ExtrudeGeometry(bladeShape,{depth:0.032,bevelEnabled:true,bevelSegments:3,steps:1,bevelSize:0.008,bevelThickness:0.008}));
   const bladeMat=track(new THREE.MeshPhysicalMaterial({
    color:'#ffffff',
-   metalness:0.18,
-   roughness:0.14,
+   metalness:0.12,
+   roughness:0.08,
    clearcoat:1,
-   emissive:'#dceeff',
-   emissiveIntensity:0.2
+   emissive:'#f2f9ff',
+   emissiveIntensity:0.65
   }));
   const bladeMesh=new THREE.Mesh(bladeGeo,bladeMat);
   bladeMesh.position.z=-0.01;
@@ -468,9 +648,9 @@ function Dial3DCanvas({progressRef,reducedMotion,activeStop,displayScore}:DialCa
   const hubOuterMat=track(new THREE.MeshStandardMaterial({
    color:'#27E2A0',
    emissive:'#27E2A0',
-   emissiveIntensity:0.55,
-   metalness:0.4,
-   roughness:0.2
+   emissiveIntensity:0.58,
+   metalness:0.36,
+   roughness:0.18
   }));
   const hubOuter=new THREE.Mesh(hubOuterGeo,hubOuterMat);
   hubOuter.position.z=0.035;
@@ -478,45 +658,44 @@ function Dial3DCanvas({progressRef,reducedMotion,activeStop,displayScore}:DialCa
 
   const hubInnerGeo=track(new THREE.CylinderGeometry(0.075,0.075,0.095,36));
   hubInnerGeo.rotateX(Math.PI/2);
-  const hubInnerMat=track(new THREE.MeshStandardMaterial({color:'#0d1c30',metalness:0.85,roughness:0.2}));
+  const hubInnerMat=track(new THREE.MeshStandardMaterial({color:'#0c1c32',metalness:0.86,roughness:0.18}));
   const hubInner=new THREE.Mesh(hubInnerGeo,hubInnerMat);
   hubInner.position.z=0.045;
   needlePivot.add(hubInner);
 
-  // 8. Domed optical crystal lens
-  const domeGeo=track(new THREE.SphereGeometry(2.65,64,32,0,Math.PI*2,0,0.56));
+  // 8. Crystal-clear AR-coated sapphire dome (transparent specular glaze so dial stays native 2x razor-sharp)
+  const domeGeo=track(new THREE.SphereGeometry(2.62,64,32,0,Math.PI*2,0,0.55));
   domeGeo.rotateX(Math.PI/2);
   const domeMat=track(new THREE.MeshPhysicalMaterial({
-   color:'#dceeff',
+   color:'#ffffff',
    transparent:true,
-   opacity:0.13,
-   roughness:0.04,
+   opacity:0.12,
+   roughness:0.02,
    metalness:0.05,
-   clearcoat:1,
-   clearcoatRoughness:0.04,
-   reflectivity:1,
+   clearcoat:1.0,
+   clearcoatRoughness:0.02,
+   reflectivity:1.0,
    envMapIntensity:1.8,
    depthWrite:false
   }));
   const domeMesh=new THREE.Mesh(domeGeo,domeMat);
-  domeMesh.position.z=-2.08;
+  domeMesh.position.z=-2.03;
   dialGroup.add(domeMesh);
 
-  // 9. Subtle orbiting Liquid Glass accent ring floating behind the housing
-  const haloRingGeo=track(new THREE.TorusGeometry(1.86,0.014,16,120));
-  const haloRingMat=track(new THREE.MeshPhysicalMaterial({
-   color:'#b7d7ff',
-   emissive:'#27E2A0',
-   emissiveIntensity:0.24,
+  // 8b. Planar-UV curved sapphire crystal glare sweep (clean optical reflection streak, zero polar swirl)
+  const glareTex=track(createCrystalGlareTexture());
+  glareTex.center.set(0.5,0.5);
+  const glareGeo=track(createDomedDiscGeometry(1.38,2.68,64,18));
+  const glareMat=track(new THREE.MeshBasicMaterial({
+   map:glareTex,
    transparent:true,
-   opacity:0.38,
-   roughness:0.12,
-   metalness:0.65,
-   clearcoat:1
+   opacity:0.20,
+   blending:THREE.AdditiveBlending,
+   depthWrite:false
   }));
-  const haloRing=new THREE.Mesh(haloRingGeo,haloRingMat);
-  haloRing.position.z=-0.26;
-  scene.add(haloRing);
+  const glareMesh=new THREE.Mesh(glareGeo,glareMat);
+  glareMesh.position.z=0.205;
+  dialGroup.add(glareMesh);
 
   const resize=()=>{
    const w=Math.max(240,host.clientWidth);
@@ -533,8 +712,9 @@ function Dial3DCanvas({progressRef,reducedMotion,activeStop,displayScore}:DialCa
   const io=new IntersectionObserver(([entry])=>{inView=entry.isIntersecting},{threshold:0.02});
   io.observe(host);
 
-  // Smoothed state for cinematic scrubbing
+  // Smoothed state for cinematic scrubbing + 3D entrance settle + spring-damped drag orbit
   let curProgress=progressRef.current;
+  let curEnter=reducedMotion?1:enterRef.current;
   const curColor=new THREE.Color(colors.Peak);
   const targetColor=new THREE.Color(colors.Peak);
   const totalIndexCount=fullActiveGeo.index?fullActiveGeo.index.count:0;
@@ -551,54 +731,96 @@ function Dial3DCanvas({progressRef,reducedMotion,activeStop,displayScore}:DialCa
    clockT+=dt;
 
    const targetP=progressRef.current;
-   const damp=reducedMotion?1:1-Math.exp(-dt*16);
+   const damp=reducedMotion?1:1-Math.exp(-dt*15);
    curProgress=lerp(curProgress,targetP,damp);
+
+   const targetEnter=reducedMotion?1:enterRef.current;
+   curEnter=lerp(curEnter,targetEnter,reducedMotion?1:1-Math.exp(-dt*12));
+   const enterEase=1-Math.pow(1-clamp01(curEnter),3);
 
    const st=interpolateStops(curProgress);
    const ratio=clamp01(st.score/100);
 
    // Smooth status color interpolation
    targetColor.set(scoreToColorHex(st.score));
-   curColor.lerp(targetColor,reducedMotion?1:1-Math.exp(-dt*18));
+   curColor.lerp(targetColor,reducedMotion?1:1-Math.exp(-dt*16));
    activeArcMat.color.copy(curColor);
    activeArcMat.emissive.copy(curColor);
    hubOuterMat.color.copy(curColor);
    hubOuterMat.emissive.copy(curColor);
-   haloRingMat.emissive.copy(curColor);
    needleGlow.color.copy(curColor);
 
-   // Update active arc drawRange to sweep cleanly along the 3D tube
+   // Update active arc drawRange cleanly
    if(totalIndexCount>0){
     const segCount=Math.max(1,Math.round(ratio*ACTIVE_SEGS));
     fullActiveGeo.setDrawRange(0,segCount*radialSegs*6);
    }
    const tipDeg=START_DEG+SWEEP_DEG*Math.max(0.015,ratio);
    const tipRad=(90-tipDeg)*Math.PI/180;
-   endCap.position.set(Math.cos(tipRad)*1.17,Math.sin(tipRad)*1.17,0.03);
+   endCap.position.set(Math.cos(tipRad)*1.17,Math.sin(tipRad)*1.17,0.032);
 
-   // Rotate 3D needle (Three.js +Z rotation is CCW, our clockwise deg is negative)
    needlePivot.rotation.z=-tipDeg*Math.PI/180;
-   needleGlow.position.set(Math.cos(tipRad)*0.95,Math.sin(tipRad)*0.95,0.68);
+   needleGlow.position.set(Math.cos(tipRad)*0.95,Math.sin(tipRad)*0.95,0.72);
 
-   // Smooth pointer inspection offset
-   const ptr=pointerRef.current;
-   const pDamp=reducedMotion?1:1-Math.exp(-dt*11);
-   ptr.cx=lerp(ptr.cx,reducedMotion?0:ptr.tx,pDamp);
-   ptr.cy=lerp(ptr.cy,reducedMotion?0:ptr.ty,pDamp);
+   // Hover parallax + drag-to-orbit (±45° H / ±28° V) with smooth spring-damped return on release
+   const it=interactRef.current;
+   if(reducedMotion){
+    it.hoverCx=0;it.hoverCy=0;it.dragX=0;it.dragY=0;it.velX=0;it.velY=0;
+   }else{
+    const hDamp=1-Math.exp(-dt*6.5);
+    it.hoverCx=lerp(it.hoverCx,it.dragging?0:it.hoverTx,hDamp);
+    it.hoverCy=lerp(it.hoverCy,it.dragging?0:it.hoverTy,hDamp);
 
-   // Dial orientation: calm hero angle in reduced motion, scroll-choreographed 3D orbit otherwise
-   const idleFloat=reducedMotion?0:Math.sin(clockT*1.05)*0.032;
-   const idleYaw=reducedMotion?0:Math.cos(clockT*0.7)*0.022;
-   dialGroup.rotation.y=(reducedMotion?-0.16:st.rotY)+ptr.cx*0.36+idleYaw;
-   dialGroup.rotation.x=(reducedMotion?0.08:st.rotX)+ptr.cy*0.24+idleFloat*0.4;
-   dialGroup.position.y=0.22+idleFloat;
+    if(it.dragging){
+     const dFollow=1-Math.exp(-dt*18);
+     const nextX=lerp(it.dragX,it.dragTargetX,dFollow);
+     const nextY=lerp(it.dragY,it.dragTargetY,dFollow);
+     it.velX=(nextX-it.dragX)/Math.max(0.008,dt);
+     it.velY=(nextY-it.dragY)/Math.max(0.008,dt);
+     it.dragX=nextX;
+     it.dragY=nextY;
+    }else{
+     // Spring-damper return to rest
+     const stiffness=68;
+     const damping=11.8;
+     const ax=-stiffness*it.dragX-damping*it.velX;
+     const ay=-stiffness*it.dragY-damping*it.velY;
+     it.velX+=ax*dt;
+     it.velY+=ay*dt;
+     it.dragX+=it.velX*dt;
+     it.dragY+=it.velY*dt;
+     if(Math.abs(it.dragX)<0.0005&&Math.abs(it.velX)<0.0005){it.dragX=0;it.velX=0}
+     if(Math.abs(it.dragY)<0.0005&&Math.abs(it.velY)<0.0005){it.dragY=0;it.velY=0}
+    }
+   }
 
-   haloRing.position.y=0.22+idleFloat*0.6;
-   haloRing.rotation.y=dialGroup.rotation.y*0.62+(reducedMotion?0:curProgress*0.55);
-   haloRing.rotation.x=dialGroup.rotation.x*0.62+0.18;
-   haloRing.rotation.z=reducedMotion?0:clockT*0.08;
+   // Smooth 3D entrance settle (scale + rotateX + Z glide)
+   const entranceScale=lerp(0.90,1.0,enterEase);
+   const entrancePitch=lerp(0.24,0.0,enterEase);
+   const entranceZ=lerp(-0.36,0.0,enterEase);
 
-   camera.position.z=reducedMotion?6.62:st.camZ;
+   const idleFloat=reducedMotion?0:Math.sin(clockT*1.02)*0.028;
+   const idleYaw=reducedMotion?0:Math.cos(clockT*0.68)*0.020;
+
+   const totalYaw=(reducedMotion?-0.16:st.rotY)+it.hoverCx*0.20+it.dragX+idleYaw;
+   const totalPitch=(reducedMotion?0.08:st.rotX)+it.hoverCy*0.14+it.dragY+entrancePitch+idleFloat*0.35;
+
+   dialGroup.rotation.y=totalYaw;
+   dialGroup.rotation.x=totalPitch;
+   dialGroup.position.set(0,0.16+idleFloat,entranceZ);
+   dialGroup.scale.setScalar(entranceScale);
+
+   // Sweeping specular glare reflection across the sapphire crystal dome coupled to scroll & orbit angle
+   const glareOffsetX=reducedMotion?0.05:clamp(-totalYaw*0.36+(curProgress-0.5)*0.24,-0.44,0.44);
+   const glareOffsetY=reducedMotion?-0.04:clamp(totalPitch*0.30,-0.32,0.32);
+   glareTex.offset.set(glareOffsetX,glareOffsetY);
+   glareTex.rotation=reducedMotion?0:totalYaw*0.22;
+   glareMat.opacity=reducedMotion?0.15:0.17+Math.min(0.11,Math.abs(totalYaw)*0.11+Math.abs(totalPitch)*0.08);
+
+   // Orbit-coupled grazing caustic light across the Liquid Glass bezel
+   causticLight.position.set(-1.6+totalYaw*2.4,2.1-totalPitch*1.8,2.6);
+
+   camera.position.z=reducedMotion?6.0:st.camZ;
    camera.lookAt(0,0.06,0);
 
    renderer.render(scene,camera);
@@ -615,24 +837,66 @@ function Dial3DCanvas({progressRef,reducedMotion,activeStop,displayScore}:DialCa
    renderer.dispose();
    if(renderer.domElement.parentNode===host)host.removeChild(renderer.domElement);
   };
- },[reducedMotion,progressRef]);
+ },[reducedMotion,progressRef,enterRef]);
+
+ function onPointerDown(e:ReactPointerEvent<HTMLDivElement>){
+  if(reducedMotion)return;
+  if(e.pointerType==='mouse'&&e.button!==0)return;
+  const it=interactRef.current;
+  it.dragging=true;
+  it.pointerId=e.pointerId;
+  it.startX=e.clientX;
+  it.startY=e.clientY;
+  it.dragBaseX=it.dragX;
+  it.dragBaseY=it.dragY;
+  it.dragTargetX=it.dragX;
+  it.dragTargetY=it.dragY;
+  setDraggingUI(true);
+  try{e.currentTarget.setPointerCapture(e.pointerId)}catch{}
+ }
 
  function onPointerMove(e:ReactPointerEvent<HTMLDivElement>){
-  if(reducedMotion||e.pointerType!=='mouse')return;
+  if(reducedMotion)return;
+  const it=interactRef.current;
   const r=e.currentTarget.getBoundingClientRect();
-  pointerRef.current.tx=((e.clientX-r.left)/r.width-0.5)*2;
-  pointerRef.current.ty=((e.clientY-r.top)/r.height-0.5)*2;
+  if(it.dragging&&e.pointerId===it.pointerId){
+   const dx=(e.clientX-it.startX)/Math.max(120,r.width*0.44);
+   const dy=(e.clientY-it.startY)/Math.max(120,r.height*0.44);
+   it.dragTargetX=clamp(it.dragBaseX+dx*MAX_DRAG_YAW,-MAX_DRAG_YAW,MAX_DRAG_YAW);
+   it.dragTargetY=clamp(it.dragBaseY+dy*MAX_DRAG_PITCH,-MAX_DRAG_PITCH,MAX_DRAG_PITCH);
+   return;
+  }
+  if(e.pointerType!=='mouse')return;
+  it.hoverTx=((e.clientX-r.left)/Math.max(1,r.width)-0.5)*2;
+  it.hoverTy=((e.clientY-r.top)/Math.max(1,r.height)-0.5)*2;
  }
+
+ function endDrag(e?:ReactPointerEvent<HTMLDivElement>){
+  const it=interactRef.current;
+  if(it.dragging){
+   it.dragging=false;
+   it.pointerId=-1;
+   setDraggingUI(false);
+   if(e){try{e.currentTarget.releasePointerCapture(e.pointerId)}catch{}}
+  }
+ }
+
  function onPointerLeave(){
-  pointerRef.current.tx=0;
-  pointerRef.current.ty=0;
+  const it=interactRef.current;
+  if(!it.dragging){
+   it.hoverTx=0;
+   it.hoverTy=0;
+  }
  }
 
  const activeInk=colors[activeStop.rating];
  return <div
-  className="dial3d-stage"
+  className={'dial3d-stage'+(draggingUI?' is-dragging':'')}
   ref={hostRef}
+  onPointerDown={onPointerDown}
   onPointerMove={onPointerMove}
+  onPointerUp={endDrag}
+  onPointerCancel={endDrag}
   onPointerLeave={onPointerLeave}
   style={{'--tier-ink':activeInk} as CSSProperties}
  >
@@ -648,6 +912,7 @@ function Dial3DCanvas({progressRef,reducedMotion,activeStop,displayScore}:DialCa
 export function ScrollDialShowcase(){
  const sectionRef=useRef<HTMLElement>(null);
  const progressRef=useRef(0);
+ const enterRef=useRef(1);
  const [reducedMotion,setReduced]=useState(()=>typeof window!=='undefined'&&matchMedia('(prefers-reduced-motion: reduce)').matches);
  const [selectedIndex,setSelectedIndex]=useState(0);
  const [displayScore,setDisplayScore]=useState(TIER_STOPS[0].score);
@@ -661,16 +926,27 @@ export function ScrollDialShowcase(){
  },[]);
 
  useEffect(()=>{
-  if(reducedMotion)return;
+  if(reducedMotion){
+   enterRef.current=1;
+   return;
+  }
   let raf=0;
   const update=()=>{
    raf=0;
    const el=sectionRef.current;
    if(!el)return;
-   // Only scrub continuously on desktop where the sticky runway is active
-   if(window.innerWidth<=850)return;
    const rect=el.getBoundingClientRect();
-   const scrollable=Math.max(1,el.offsetHeight-window.innerHeight);
+   const vh=Math.max(1,window.innerHeight);
+
+   if(window.innerWidth<=850){
+    enterRef.current=1;
+    return;
+   }
+
+   // Smooth 3D entrance progress (0 as section arrives from bottom -> 1 as sticky stage locks in)
+   enterRef.current=clamp01((vh*0.92-rect.top)/(vh*0.76));
+
+   const scrollable=Math.max(1,el.offsetHeight-vh);
    const p=clamp01(-rect.top/scrollable);
    progressRef.current=p;
    const st=interpolateStops(p);
@@ -692,6 +968,7 @@ export function ScrollDialShowcase(){
  function jumpToTier(idx:number){
   const targetP=idx/(TIER_STOPS.length-1);
   progressRef.current=targetP;
+  enterRef.current=1;
   setSelectedIndex(idx);
   setDisplayScore(TIER_STOPS[idx].score);
   setScrollPct(targetP);
@@ -717,6 +994,7 @@ export function ScrollDialShowcase(){
     <div className="dial-visual">
      <Dial3DCanvas
       progressRef={progressRef}
+      enterRef={enterRef}
       reducedMotion={reducedMotion}
       activeStop={stop}
       displayScore={displayScore}
@@ -730,13 +1008,13 @@ export function ScrollDialShowcase(){
     </div>
 
     <div className="dial-story">
-     <div className="section-pill"><i style={{background:ink}}/>Four-tier rating scale</div>
+     <span className="section-eyebrow"><i style={{background:ink}}/>Performance Scale</span>
      <h2>Four tiers.<br/>Instant read.</h2>
      <p className="dial-lead">Every reading maps onto the same four-tier scale, so you can tell at a glance whether your Mac has headroom or a bottleneck.</p>
 
-     <div className="tier-card pd-glass">
+     <div className="tier-card glass-surface">
       <div className="tier-track" aria-hidden="true">
-       <div className="tier-track-fill" style={{width:`${Math.max(8,scrollPct*100)}%`}}/>
+       <div className="tier-track-fill" style={{width:`${Math.max(6,scrollPct*100)}%`}}/>
       </div>
 
       <div className="tier-list" role="tablist" aria-label="Performance score tiers">

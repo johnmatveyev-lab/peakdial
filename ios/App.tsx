@@ -11,6 +11,7 @@ import {
   ActionSheetIOS,
   AccessibilityInfo,
   NativeModules,
+  Platform,
   useWindowDimensions,
   type ViewStyle,
 } from 'react-native';
@@ -275,9 +276,11 @@ function Preview() {
     }
   }, [source, playing]);
 
+  const deviceLabel = Platform.OS === 'ios' && Platform.isPad ? 'This iPad' : 'This iPhone';
+
   function menu() {
     const options = nativeTelemetry
-      ? ['This iPhone · Live', ...workloads.map((w) => w.name), 'Cancel']
+      ? [`${deviceLabel} · Live`, ...workloads.map((w) => w.name), 'Cancel']
       : [...workloads.map((w) => w.name), 'Cancel'];
     const cancelIndex = options.length - 1;
     ActionSheetIOS.showActionSheetWithOptions(
@@ -326,7 +329,7 @@ function Preview() {
   }
 
   const tested = source === 'live' ? liveBurst !== null : simBurst !== null;
-  const sourceTitle = source === 'live' ? 'This iPhone' : 'Sample Mac';
+  const sourceTitle = source === 'live' ? deviceLabel : 'Sample Mac';
   const sourceBadge = source === 'live' ? 'Live telemetry' : workloads[source].name;
 
   return (

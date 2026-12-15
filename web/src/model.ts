@@ -56,7 +56,7 @@ export function sample(scenario=0,tick=0){
  return {scenario,score,rating,detail,compact,ratio,rows,metrics,thermal:s.thermal,load,mem,cpu,io};
 }
 export type Reading=ReturnType<typeof sample>;
-export function details(m:Mode,s:Reading,tested:boolean){
+export function details(m:Mode,s:Reading,tested=false){
  const rows=s.metrics[m];
  return tested&&m==='disk'?[...rows.slice(0,2),...s.metrics.score.slice(2)]:rows;
 }

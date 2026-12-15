@@ -1,4 +1,5 @@
 import {useEffect,useId,useRef,useState,type CSSProperties} from 'react';
+import {createPortal} from 'react-dom';
 import {CaretDown,Stack,Play,ThermometerSimple,X,ArrowsInSimple,ArrowCounterClockwise,Check} from '@phosphor-icons/react';
 import {area,curveBasis,line} from 'd3-shape';
 import {arc,colors,details,labels,modes,polar,sample,scale,scoreRating,series,titles,type Mode,type Reading} from './model';
@@ -48,7 +49,7 @@ function Dial({mode,state,active,select}:{mode:Mode,state:Reading,active:boolean
  </button>
 }
 export function Dock({mode,state,select}:{mode:Mode|null,state:Reading,select:(m:Mode)=>void}){
- return <div className="dock glass" role="group" aria-label="Performance gauges">{modes.map(m=><Dial key={m} mode={m} state={state} select={()=>select(m)} active={m===mode}/>)}</div>
+ return <div className="dock" role="group" aria-label="Performance gauges"><div className="dock-glass glass" aria-hidden="true"/>{modes.map(m=><Dial key={m} mode={m} state={state} select={()=>select(m)} active={m===mode}/>)}</div>
 }
 function Rail({mode,state}:{mode:Mode,state:Reading}){
  const {marker,amounts,levels}=scale(mode,state);
@@ -66,7 +67,11 @@ export function Panel({mode,state,tick,collapse,close,pin,pinned,bench=false}:Pa
  const [test,setTest]=useState<'idle'|'running'|'results'>(bench?'results':'idle');
  const [tested,markTested]=useState(bench);
  const last=useRef(mode);
- useEffect(()=>{if(mode!==last.current){setTest('idle');last.current=mode}},[mode]);
+ useEffect(()=>{
+  if(bench){setTest('results');markTested(true);return}
+  if(mode!==last.current){setTest('idle');last.current=mode}
+  else{setTest('idle')}
+ },[mode,bench]);
  useEffect(()=>{
   if(test!=='running')return;
   const timer=setTimeout(()=>{markTested(true);setTest('results')},1350);
@@ -85,12 +90,12 @@ export function Panel({mode,state,tick,collapse,close,pin,pinned,bench=false}:Pa
   </div>
   {result?<div className="benchInfo">Simulated test · No files written</div>:<Rail mode={mode} state={state}/>}
   {mode==='score'&&!result?<Scores state={state}/>:<div className="metrics">
-   {details(result?'score':mode,state,tested).map(([k,v,sub])=><div key={k}><span>{k}</span><strong>{v}</strong><small>{sub}</small></div>)}
+   {(result?details('score',state):tested&&mode==='disk'?[...details('disk',state).slice(0,2),...details('score',state).slice(2)]:details(mode,state)).map(([k,v,sub])=><div key={k}><span>{k}</span><strong>{v}</strong><small>{sub}</small></div>)}
   </div>}
   <div className="bottom-row">
    <button type="button" className="pin" onClick={pin} aria-pressed={pinned} title={pinned?'Return to original position':'Keep gauges visible as you scroll'}>{pinned?<ArrowsInSimple/>:<Stack/>}{pinned?'Dock':'Float'}</button>
-   <button type="button" className="test" onClick={()=>setTest(test==='idle'?'running':'idle')}>{test==='idle'?<Play weight="bold"/>:<ArrowCounterClockwise/>}{test==='idle'?'Test':result?'Back':'Cancel'}</button>
-   <span role="status">{test==='running'?<>Testing sample…</>:<><ThermometerSimple/>{state.thermal}</>}</span>
+   <button type="button" className={'test'+(test==='running'?' is-running':'')} onClick={()=>setTest(test==='idle'?'running':'idle')}>{test==='idle'?<Play weight="bold"/>:<ArrowCounterClockwise/>}{test==='idle'?'Test':result?'Back':'Cancel'}</button>
+   <span role="status" className={test==='running'?'is-running':''}>{test==='running'?<>Testing sample…</>:<><ThermometerSimple/>{state.thermal}</>}</span>
   </div>
  </section>
 }
@@ -101,12 +106,13 @@ export function HUD({start='score',scenario=0,live=false,fixedTick=0,dockOnly=fa
  useEffect(()=>{if(guideMode){setMode(guideMode);hide(false)}},[guideMode]);
  function close(){if(onExit)return onExit();hide(true);pin(false)}
  function choose(m:Mode){setMode(m===mode?null:m)}
+ const hudNode=<div className={'hud'+(pinned?' pinned':'')+(guide&&!pinned?' guide-hud':'')}>
+  {mode&&<Panel mode={mode} state={state} tick={tick} close={close} collapse={()=>setMode(null)} pin={()=>pin(!pinned)} pinned={pinned} bench={initialTest}/>}
+  {(!guide||!mode||pinned)&&<Dock mode={mode} state={state} select={choose}/>}
+  {pinned&&!mode&&<button type="button" className="return" onClick={()=>pin(false)}>Return to page</button>}
+ </div>;
  return <div className={'hud-slot'+(guide?' guide-slot':'')}>
   {closed?<button type="button" className="restore" onClick={()=>{hide(false);setMode(guideMode||start)}}><ArrowCounterClockwise/>Reopen Peakdial</button>:
-   <div className={'hud'+(pinned?' pinned':'')+(guide&&!pinned?' guide-hud':'')}>
-    {mode&&<Panel mode={mode} state={state} tick={tick} close={close} collapse={()=>setMode(null)} pin={()=>pin(!pinned)} pinned={pinned} bench={initialTest}/>}
-    {(!guide||!mode||pinned)&&<Dock mode={mode} state={state} select={choose}/>}
-    {pinned&&!mode&&<button type="button" className="return" onClick={()=>pin(false)}>Return to page</button>}
-   </div>}
+   (pinned&&typeof document!=='undefined'?createPortal(hudNode,document.body):hudNode)}
  </div>
 }

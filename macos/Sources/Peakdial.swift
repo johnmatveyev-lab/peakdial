@@ -488,14 +488,19 @@ final class SystemMonitor {
                 DispatchQueue.main.async(execute: completion)
             }
 
-            // CPU single-core numeric loop (monotonic clock)
+            // CPU single-core numeric loop (monotonic clock, opaque sink prevents -O dead-code elimination)
             let c0 = DispatchTime.now().uptimeNanoseconds
-            var acc = 0.0
-            for i in 1..<25_000_000 {
-                acc += sqrt(Double(i)) * 0.0001
+            var acc = 1.0001
+            let iters = 15_000_000
+            for i in 1...iters {
+                acc = acc * 1.0000001 + sqrt(Double(i & 1023) + 1.0) * 0.0001
+                if acc > 1e6 { acc *= 0.001 }
             }
             let cDt = max(0.001, Double(DispatchTime.now().uptimeNanoseconds &- c0) / 1_000_000_000.0)
-            let cpuMOps = 25.0 / cDt + (acc > 0 ? 0.0 : 0.0)
+            let sink = UnsafeMutablePointer<Double>.allocate(capacity: 1)
+            sink.initialize(to: acc)
+            let cpuMOps = sink.pointee.isFinite ? (Double(iters) * 3.0 / 1_000_000.0) / cDt : 0.0
+            sink.deallocate()
 
             // Memory copy bandwidth (4 x 64 MB, monotonic clock)
             let memBytes = 64 * 1024 * 1024

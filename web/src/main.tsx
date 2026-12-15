@@ -1,95 +1,459 @@
 import {createRoot} from 'react-dom/client';
 import {useEffect,useRef,useState,type CSSProperties} from 'react';
-import {AppleLogo,Play,CaretDown,HandPointing,Cpu,Memory,HardDrive,Speedometer,Plus,Minus,ArrowUp,X,Pause} from '@phosphor-icons/react';
+import {AppleLogo,DeviceMobile,Laptop,ArrowUpRight,Play,HandPointing,Cpu,Memory,HardDrive,Speedometer,Plus,Minus,ArrowUp,X,Pause} from '@phosphor-icons/react';
 import icon from './assets/icon.png';
 import {HUD} from './Instrument';
 import {ScrollDialShowcase} from './Dial3D';
-import {GlassTilt,useHeroScrollDepth,useReveal} from './motion';
-import {modes,workloads} from './model';
+import {LiquidGlassFilters} from './LiquidGlassFilters';
+import {GlassTilt,useReveal,useScrollDepthArrival} from './motion';
+import {LINKS} from './links';
+import {modes,workloads,type Mode} from './model';
 import './site.css';
 
+type GlassMode='clear'|'frosted'|'blur';
+const GLASS_MODES:{id:GlassMode;label:string}[]=[
+ {id:'clear',label:'Clear'},
+ {id:'frosted',label:'Frosted'},
+ {id:'blur',label:'Blur'}
+];
+
 const sections=[
- ['CPU load','Compare user and system activity, check the busiest core, and see when your Mac starts running hot.','#27E2A0','40% weight'],
- ['Memory','See how much RAM is in use, how much is compressed, and how much is left for the next app you open.','#FFDA34','35% weight'],
- ['Disk I/O & SSD','Check transfer speed and free space together. Even a quiet drive can slow you down when it’s almost full.','#FF606B','10% weight'],
- ['System performance','Compare CPU, memory, system load, and storage. The four bars show what’s pulling the score down.','#27E2A0','1–100 score']
+ ['CPU load','Compare user and system activity, check the busiest core, and see when your Mac starts running hot.'],
+ ['Memory','See how much RAM is in use, how much is compressed, and how much is left for the next app you open.'],
+ ['Disk I/O & SSD','Check transfer speed and free space together. Even a quiet drive can slow you down when it’s almost full.'],
+ ['System performance','Compare CPU, memory, system load, and storage. The four bars show what’s pulling the score down.']
 ];
 const questions=[
- ['When can I download Peakdial?','Peakdial is 100% free for macOS 13+ and iOS with zero subscriptions, zero ads, and zero telemetry sent off your device.'],
+ ['When can I download Peakdial?','Peakdial is a free universal download on the Mac App Store (macOS 13 or later) and the App Store for iPhone and iPad.'],
  ['How is the score calculated?','CPU headroom counts for 40% of the score, memory for 35%, system load for 15%, and storage for 10%. Scores from 85 to 100 are Peak, 65–84 are Good, 40–64 are Busy, and anything below 40 is Slow.'],
- ['Does the demo read my Mac?','No. The demo plays sample workloads. Even the burst test uses example results. The native Mac and iOS apps read live telemetry directly from your hardware.']
+ ['Does the demo read my Mac?','No. The demo plays sample workloads. Even the burst test uses example results. The native Mac and iOS apps take live readings locally on-device with zero network connections.']
 ];
+
 function Brand(){return <a className="brand" href="#overview"><img width="44" height="44" src={icon} alt=""/>Peakdial</a>}
-function Demo({end}:{end:()=>void}){
+
+function GlassSwitch({mode,onChange}:{mode:GlassMode;onChange:(m:GlassMode)=>void}){
+ return <div className="glass-switch" role="radiogroup" aria-label="Glass surface style">
+  {GLASS_MODES.map(item=><button
+   key={item.id}
+   type="button"
+   role="radio"
+   aria-checked={mode===item.id}
+   className={mode===item.id?'active':''}
+   onClick={()=>onChange(item.id)}
+  >{item.label}</button>)}
+ </div>;
+}
+
+function Demo({end,glassMode,onGlassMode}:{end:()=>void;glassMode:GlassMode;onGlassMode:(m:GlassMode)=>void}){
  const ref=useRef<HTMLDialogElement>(null);
- const [scenario,choose]=useState(0),[live,run]=useState(!matchMedia('(prefers-reduced-motion: reduce)').matches);
- useEffect(()=>{const dialog=ref.current!;dialog.showModal();document.body.style.overflow='hidden';return()=>{dialog.close();document.body.style.overflow=''}},[]);
+ const [scenario,setScenario]=useState(0);
+ const [pulseKey,setPulseKey]=useState(0);
+ const [pulseDir,setPulseDir]=useState(1);
+ const [live,run]=useState(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+ useEffect(()=>{
+  const dialog=ref.current!;
+  dialog.showModal();
+  document.body.style.overflow='hidden';
+  return ()=>{dialog.close();document.body.style.overflow=''};
+ },[]);
+
+ function choose(next:number){
+  if(next===scenario)return;
+  setPulseDir(next>scenario?1:-1);
+  setScenario(next);
+  setPulseKey(k=>k+1);
+ }
+
  return <dialog className="theatre" aria-label="Interactive demo" ref={ref} onCancel={end}>
   <div className="stage">
-   <div className="stage-bar"><div><img src={icon} width="36" alt=""/>Peakdial demo</div><button onClick={end} aria-label="Exit demo"><X weight="bold"/></button></div>
-   <div className="demo-grid"><section className="scenarios"><h2>Try a workload.</h2><p>Switch between sample readings to see how the gauges respond.</p>
-    <div className="switches" aria-label="Sample workloads" role="group">{workloads.map((item,i)=><button key={i} onClick={()=>choose(i)} aria-pressed={scenario===i}>{item.name}</button>)}</div>
-    <div className="reason" aria-live="polite">{workloads[scenario].note}</div>
-    <button className="pause" onClick={()=>run(!live)}>{live?<Pause weight="fill"/>:<Play weight="fill"/>}{live?'Pause':'Resume'} readings</button>
-   </section><div className="demo-hud"><GlassTilt><HUD scenario={scenario} live={live} onExit={end}/></GlassTilt></div></div>
-  </div>
- </dialog>
-}
-function Guide(){
- const [index,open]=useState(0),[shown,setShown]=useState(true);
- const sectionRef=useRef<HTMLElement>(null);
- useReveal(sectionRef);
- return <section id="gauges" ref={sectionRef} className="guide-band"><div className="guide wrap"><div className="guide-copy">
-  <div className="section-pill"><i style={{background:'#27E2A0'}}/>Live telemetry strip</div>
-  <h2>Four gauges.<br/>One glance.</h2>
-  <p className="section-lead">Click any dial in the compact HUD to slide open full kernel metrics, sparklines, and instant burst benchmarks.</p>
-  <div className="list pd-glass">{sections.map(([label,description,accent,tag],i)=>{
-   const expanded=i===index&&shown, Icon=[Cpu,Memory,HardDrive,Speedometer][i];
-   return <div className={'item'+(expanded?' open':'')} key={label} style={{'--accent':accent} as CSSProperties}>
-    <h3><button aria-expanded={expanded} aria-controls={'description-'+i} onClick={()=>{open(i);setShown(i===index?!expanded:true)}}>
-     <span className="item-icon"><Icon weight="duotone"/></span>
-     <span className="item-title">{label}<small>{tag}</small></span>
-     <span className="item-toggle">{expanded?<Minus weight="bold"/>:<Plus weight="bold"/>}</span>
-    </button></h3>
-    <p id={'description-'+i} hidden={!expanded}>{description}</p>
+   <div className="stage-bar">
+    <div><img src={icon} width="36" alt=""/>Peakdial demo</div>
+    <div className="stage-tools">
+     <GlassSwitch mode={glassMode} onChange={onGlassMode}/>
+     <button type="button" className="stage-close" onClick={end} aria-label="Exit demo"><X weight="bold"/></button>
+    </div>
    </div>
-  })}</div></div>
-  <div className="scene pd-glass"><GlassTilt><HUD key={index} start={modes[index]} guideMode={modes[index]} guide fixedTick={index===0?2:0}/></GlassTilt></div>
- </div></section>
+   <div className="demo-grid">
+    <section className="scenarios">
+     <h2>Try a workload.</h2>
+     <p>Switch between sample readings to see how the gauges respond.</p>
+     <div className="switches" aria-label="Sample workloads" role="group">
+      {workloads.map((item,i)=><button type="button" key={i} onClick={()=>choose(i)} aria-pressed={scenario===i}>{item.name}</button>)}
+     </div>
+     <div className="reason" aria-live="polite">{workloads[scenario].note}</div>
+     <button type="button" className="pause" onClick={()=>run(!live)}>{live?<Pause weight="fill"/>:<Play weight="fill"/>}{live?'Pause':'Resume'} readings</button>
+    </section>
+    <div className="demo-hud">
+     <div
+      key={pulseKey}
+      className={'demo-hud-pulse'+(pulseKey>0?' is-pulsing':'')}
+      style={{'--pulse-dir':pulseDir} as CSSProperties}
+     >
+      <GlassTilt><HUD scenario={scenario} live={live} onExit={end}/></GlassTilt>
+     </div>
+    </div>
+   </div>
+  </div>
+ </dialog>;
 }
+
+function Guide(){
+ const [index,setIndex]=useState(0);
+ const [shown,setShown]=useState(true);
+ const [turnDir,setTurnDir]=useState(1);
+ const [turnCount,setTurnCount]=useState(0);
+ const sectionRef=useRef<HTMLDivElement>(null);
+ const sceneRef=useRef<HTMLDivElement>(null);
+ useReveal(sectionRef);
+ useScrollDepthArrival(sceneRef);
+
+ function selectSection(i:number){
+  if(i===index){
+   setShown(v=>!v);
+   return;
+  }
+  setTurnDir(i>index?1:-1);
+  setIndex(i);
+  setShown(true);
+  setTurnCount(c=>c+1);
+ }
+
+ return <section id="gauges" className="guide-band">
+  <div ref={sectionRef} className="guide wrap">
+   <div className="guide-copy">
+    <span className="section-eyebrow"><Speedometer weight="bold"/>Live Telemetry</span>
+    <h2>Four gauges.<br/>One glance.</h2>
+    <div className="list glass-surface">{sections.map(([label,description],i)=>{
+     const expanded=i===index&&shown, Icon=[Cpu,Memory,HardDrive,Speedometer][i];
+     return <div className={'item'+(expanded?' is-open':'')} key={label}>
+      <h3>
+       <button type="button" aria-expanded={expanded} aria-controls={'description-'+i} onClick={()=>selectSection(i)}>
+        <span className="guide-icon" aria-hidden="true"><Icon weight="regular"/></span>
+        <span className="guide-label">{label}</span>
+        <span className="glass-toggle-icon" aria-hidden="true">{expanded?<Minus weight="bold"/>:<Plus weight="bold"/>}</span>
+       </button>
+      </h3>
+      <div className="item-body" id={'description-'+i} aria-hidden={!expanded}>
+       <div><p>{description}</p></div>
+      </div>
+     </div>;
+    })}</div>
+   </div>
+   <div className="scene" ref={sceneRef}>
+    <div className="guide-turn-stage">
+     <div
+      key={index}
+      className={'guide-turn-card'+(turnCount>0?' is-turning':'')}
+      style={{'--turn-dir':turnDir} as CSSProperties}
+     >
+      <GlassTilt><HUD start={modes[index]} guideMode={modes[index]} guide fixedTick={index===0?2:0}/></GlassTilt>
+     </div>
+    </div>
+   </div>
+  </div>
+ </section>;
+}
+
+type HeroSlide={
+ id:string;
+ label:string;
+ line1:string;
+ line2:string;
+ desc:string;
+ mode:Mode;
+ scenario:number;
+ bench?:boolean;
+};
+
+const HERO_SLIDES:HeroSlide[]=[
+ {
+  id:'overview',
+  label:'Overview',
+  line1:'Your Mac,',
+  line2:'at a glance.',
+  desc:'See CPU, memory, and disk activity in real time. Find out what’s slowing your Mac down.',
+  mode:'score',
+  scenario:0
+ },
+ {
+  id:'ssd',
+  label:'Disk & SSD',
+  line1:'Spot SSD limits',
+  line2:'as they start.',
+  desc:'Read live disk throughput, IOPS, and free capacity together—even a quiet drive stalls when nearly full.',
+  mode:'disk',
+  scenario:1
+ },
+ {
+  id:'ram',
+  label:'Memory',
+  line1:'Memory pressure,',
+  line2:'made clear.',
+  desc:'Track active, wired, compressed RAM, and swap activity on a single glass panel.',
+  mode:'ram',
+  scenario:1
+ },
+ {
+  id:'cpu',
+  label:'CPU Load',
+  line1:'Spot CPU spikes',
+  line2:'and thermal load.',
+  desc:'Inspect user vs. system activity, busiest core load, and live thermal state without leaving your workspace.',
+  mode:'cpu',
+  scenario:1
+ },
+ {
+  id:'burst',
+  label:'Burst Test',
+  line1:'Instant hardware',
+  line2:'burst tests.',
+  desc:'Run a fast 128 MB burst test for single-core speed, memory bandwidth, and sustained disk throughput.',
+  mode:'disk',
+  scenario:1,
+  bench:true
+ }
+];
+
 function Page(){
  const [demo,show]=useState(false);
- const summitRef=useRef<HTMLElement>(null);
- const faqRef=useRef<HTMLElement>(null);
- useHeroScrollDepth(summitRef);
+ const [glassMode,setGlassMode]=useState<GlassMode>('clear');
+ const [heroIdx,setHeroIdx]=useState(0);
+ const [heroDir,setHeroDir]=useState(1);
+ const [heroTurns,setHeroTurns]=useState(0);
+ const trackRef=useRef<HTMLElement>(null);
+ const faqRef=useRef<HTMLDivElement>(null);
+ const lastIdxRef=useRef(0);
  useReveal(faqRef);
+
+ useEffect(()=>{
+  document.documentElement.dataset.glass=glassMode;
+ },[glassMode]);
+
+ useEffect(()=>{
+  const el=trackRef.current;
+  if(!el)return;
+  const mq=matchMedia('(prefers-reduced-motion: reduce)');
+  let raf=0;
+  let targetP=0;
+  let smoothP=0;
+
+  const readTarget=()=>{
+   const rect=el.getBoundingClientRect();
+   const maxScroll=Math.max(1,el.offsetHeight-window.innerHeight);
+   const scrolled=Math.min(maxScroll,Math.max(0,-rect.top));
+   return scrolled/maxScroll;
+  };
+
+  const apply=(p:number)=>{
+   el.style.setProperty('--hero-progress',p.toFixed(4));
+   const scaled=p*HERO_SLIDES.length;
+   const idx=Math.min(HERO_SLIDES.length-1,Math.floor(scaled*0.999));
+   const localP=Math.min(1,Math.max(0,scaled-idx));
+   el.style.setProperty('--slide-local',localP.toFixed(4));
+   if(idx!==lastIdxRef.current){
+    setHeroDir(idx>lastIdxRef.current?1:-1);
+    lastIdxRef.current=idx;
+    setHeroIdx(idx);
+    setHeroTurns(c=>c+1);
+   }
+  };
+
+  const tick=()=>{
+   raf=0;
+   if(mq.matches)return;
+   const diff=targetP-smoothP;
+   if(Math.abs(diff)<0.0006){
+    smoothP=targetP;
+    apply(smoothP);
+    return;
+   }
+   smoothP+=diff*0.22;
+   apply(smoothP);
+   raf=requestAnimationFrame(tick);
+  };
+
+  const onScroll=()=>{
+   if(mq.matches)return;
+   targetP=readTarget();
+   if(!raf)raf=requestAnimationFrame(tick);
+  };
+
+  targetP=smoothP=readTarget();
+  apply(smoothP);
+  window.addEventListener('scroll',onScroll,{passive:true});
+  window.addEventListener('resize',onScroll,{passive:true});
+  return ()=>{
+   if(raf)cancelAnimationFrame(raf);
+   window.removeEventListener('scroll',onScroll);
+   window.removeEventListener('resize',onScroll);
+  };
+ },[]);
+
+ function jumpHero(idx:number){
+  if(idx!==lastIdxRef.current){
+   setHeroDir(idx>lastIdxRef.current?1:-1);
+   lastIdxRef.current=idx;
+   setHeroIdx(idx);
+   setHeroTurns(c=>c+1);
+  }
+  const el=trackRef.current;
+  if(!el)return;
+  const maxScroll=Math.max(0,el.offsetHeight-window.innerHeight);
+  if(maxScroll<40)return;
+  const top=el.getBoundingClientRect().top+window.scrollY;
+  const target=top+(idx/(HERO_SLIDES.length-1))*maxScroll;
+  window.scrollTo({top:target,behavior:'smooth'});
+ }
+
+ const slide=HERO_SLIDES[heroIdx];
+
  return <>
-  <main><section id="overview" ref={summitRef} className="summit">
-   <header className="wrap"><Brand/><nav aria-label="Main navigation"><a href="#overview">Overview</a><a href="#ratings">Ratings</a><a href="#gauges">Gauges</a><a href="#faq">FAQ</a><span><AppleLogo weight="fill"/>macOS &amp; iOS</span></nav></header>
-   <div className="hero wrap">
-    <div className="copy"><h1>Your Mac,<br/>at a glance.</h1>
-     <p>See CPU, memory, and disk activity in real time. Find out what’s slowing your Mac down.</p>
-     <div className="actions"><button className="try" onClick={()=>show(true)} aria-haspopup="dialog"><Play weight="fill"/>Try the demo</button><a href="#ratings">Explore ratings<CaretDown weight="bold"/></a></div>
-     <div className="store"><AppleLogo weight="fill"/>Free on the App Store for macOS 13+ &amp; iOS</div>
+  <LiquidGlassFilters/>
+  <main>
+   <section id="overview" ref={trackRef} className="summit-track">
+    <div className="summit">
+     <header className="wrap">
+      <Brand/>
+      <nav aria-label="Main navigation">
+       <a href="#overview">Overview</a>
+       <a href="#ratings">Ratings</a>
+       <a href="#gauges">Gauges</a>
+       <a href="#faq">FAQ</a>
+       <span><AppleLogo weight="fill"/>macOS 13+</span>
+      </nav>
+     </header>
+     <div className="hero wrap">
+      <div className="copy">
+       <div className="hero-copy-stack" aria-live="polite">
+        {HERO_SLIDES.map((s,i)=>{
+         const stateClass=i===heroIdx?'is-active':i<heroIdx?'is-past':'is-future';
+         const Heading=i===0?'h1':'h2';
+         return <div
+          key={s.id}
+          className={'hero-copy-slide '+stateClass}
+          aria-hidden={i!==heroIdx}
+         >
+          <Heading className="hero-title">{s.line1}<br/>{s.line2}</Heading>
+          <p>{s.desc}</p>
+         </div>;
+        })}
+       </div>
+       <div className="actions">
+        <button type="button" className="try" onClick={()=>show(true)} aria-haspopup="dialog"><Play weight="fill"/>Try the demo</button>
+       </div>
+       <div className="store" role="group" aria-label="Download Peakdial">
+        <a
+         className="store-btn store-mac"
+         href={LINKS.macUrl}
+         {...(LINKS.isMacLive?{target:'_blank',rel:'noopener noreferrer'}:{})}
+        >
+         <span className="store-icon" aria-hidden="true"><AppleLogo weight="fill"/><Laptop className="store-subicon" weight="bold"/></span>
+         <span className="store-text">
+          <small>Download free</small>
+          <strong>Mac App Store</strong>
+         </span>
+         <ArrowUpRight className="store-arrow" weight="bold" aria-hidden="true"/>
+        </a>
+        <a
+         className="store-btn store-ios"
+         href={LINKS.iosUrl}
+         {...(LINKS.isIosLive?{target:'_blank',rel:'noopener noreferrer'}:{})}
+        >
+         <span className="store-icon" aria-hidden="true"><AppleLogo weight="fill"/><DeviceMobile className="store-subicon" weight="bold"/></span>
+         <span className="store-text">
+          <small>Download on iPhone &amp; iPad</small>
+          <strong>iOS App Store</strong>
+         </span>
+         <ArrowUpRight className="store-arrow" weight="bold" aria-hidden="true"/>
+        </a>
+       </div>
+       <div className="hero-steps-wrap">
+        <div className="hero-steps" role="tablist" aria-label="Hero showcase panels">
+         {HERO_SLIDES.map((s,i)=><button
+          key={s.id}
+          type="button"
+          role="tab"
+          aria-selected={heroIdx===i}
+          className={heroIdx===i?'active':''}
+          onClick={()=>jumpHero(i)}
+         >{s.label}</button>)}
+        </div>
+        <div className="hero-scroll-rail" aria-hidden="true">
+         <span className="hero-scroll-fill"/>
+        </div>
+       </div>
+      </div>
+      <div className="product">
+       <div className="hero-3d-stage">
+        <div
+         key={slide.id}
+         className={'hero-3d-card'+(heroTurns>0?' is-turning':'')}
+         style={{'--turn-dir':heroDir} as CSSProperties}
+        >
+         <GlassTilt><HUD start={slide.mode} guideMode={slide.mode} scenario={slide.scenario} initialTest={Boolean(slide.bench)} fixedTick={slide.mode==='cpu'?2:0}/></GlassTilt>
+        </div>
+       </div>
+       <div className="product-bar">
+        <div className="hint" title="Interactive preview using sample data"><HandPointing/><span>Click a gauge to explore</span><span>Tap a gauge to explore</span></div>
+        <GlassSwitch mode={glassMode} onChange={setGlassMode}/>
+       </div>
+      </div>
+     </div>
     </div>
-    <div className="product"><GlassTilt><HUD/></GlassTilt><div className="hint" title="Interactive preview using sample data"><HandPointing/><span>Click a gauge to explore</span><span>Tap a gauge to explore</span></div></div>
-   </div>
-  </section>
-  <ScrollDialShowcase/>
-  <Guide/>
-  <section className="faq-band" id="faq" ref={faqRef}><div className="faq wrap">
-   <div className="faq-intro">
-    <div className="section-pill"><i style={{background:'#FFDA34'}}/>Details &amp; Privacy</div>
-    <h2>Questions</h2>
-    <p className="section-lead">Built natively in Swift and AppKit for Apple silicon and Intel Macs, plus a companion iOS app.</p>
-    <div className="faq-cta">
-     <button className="try" onClick={()=>show(true)} aria-haspopup="dialog"><Play weight="fill"/>Try the demo</button>
+   </section>
+   <ScrollDialShowcase/>
+   <Guide/>
+   <section className="faq-band" id="faq">
+    <div className="faq wrap" ref={faqRef}>
+     <div className="faq-intro">
+      <span className="section-eyebrow"><AppleLogo weight="fill"/>Details</span>
+      <h2>Questions</h2>
+      <p className="faq-lead">100% free, zero telemetry collected, and built natively for Apple silicon and Intel Macs alongside iPhone and iPad.</p>
+      <div className="store store-compact" role="group" aria-label="Download Peakdial">
+       <a
+        className="store-btn store-mac"
+        href={LINKS.macUrl}
+        {...(LINKS.isMacLive?{target:'_blank',rel:'noopener noreferrer'}:{})}
+       >
+        <span className="store-icon" aria-hidden="true"><AppleLogo weight="fill"/><Laptop className="store-subicon" weight="bold"/></span>
+        <span className="store-text">
+         <small>Download free</small>
+         <strong>Mac App Store</strong>
+        </span>
+        <ArrowUpRight className="store-arrow" weight="bold" aria-hidden="true"/>
+       </a>
+       <a
+        className="store-btn store-ios"
+        href={LINKS.iosUrl}
+        {...(LINKS.isIosLive?{target:'_blank',rel:'noopener noreferrer'}:{})}
+       >
+        <span className="store-icon" aria-hidden="true"><AppleLogo weight="fill"/><DeviceMobile className="store-subicon" weight="bold"/></span>
+        <span className="store-text">
+         <small>iPhone &amp; iPad</small>
+         <strong>iOS App Store</strong>
+        </span>
+        <ArrowUpRight className="store-arrow" weight="bold" aria-hidden="true"/>
+       </a>
+      </div>
+     </div>
+     <div className="faq-cards">{questions.map(([q,a])=><details className="glass-surface" key={q}><summary><span>{q}</span><span className="glass-toggle-icon" aria-hidden="true"><Plus weight="bold"/><Minus weight="bold"/></span></summary><p>{a}</p></details>)}</div>
     </div>
+   </section>
+  </main>
+  <footer className="site-footer wrap">
+   <div className="footer-shell glass-surface">
+    <Brand/>
+    <nav className="footer-nav" aria-label="Footer">
+     <a href={LINKS.privacy}>Privacy</a>
+     <a href={LINKS.terms}>Terms</a>
+     <a href={LINKS.support}>Support</a>
+     <a className="footer-top" href="#overview">Back to top <ArrowUp weight="bold"/></a>
+    </nav>
    </div>
-   <div className="faq-list">{questions.map(([q,a],i)=><details className="pd-glass" key={q} open={i===0}><summary><span>{q}</span><span className="item-toggle"><Plus weight="bold"/><Minus weight="bold"/></span></summary><p>{a}</p></details>)}</div>
-  </div></section></main>
-  <footer className="site-footer"><div className="wrap"><div className="footer-dock pd-glass"><Brand/><div className="footer-links"><a href="/privacy.html">Privacy</a><a href="/terms.html">Terms</a><a href="/support.html">Support</a><a className="top-pill" href="#overview">Back to top <ArrowUp weight="bold"/></a></div></div></div></footer>
-  {demo&&<Demo end={()=>show(false)}/>}
- </>
+  </footer>
+  {demo&&<Demo end={()=>show(false)} glassMode={glassMode} onGlassMode={setGlassMode}/>}
+ </>;
 }
+
 createRoot(document.getElementById('root')!).render(<Page/>);
