@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 const NIM_BASE = process.env.NVIDIA_NIM_BASE_URL || 'https://integrate.api.nvidia.com/v1';
-const NIM_MODEL = process.env.NVIDIA_NIM_MODEL || 'openai/gpt-oss-120b';
+const NIM_MODEL = process.env.NVIDIA_NIM_MODEL || 'google/gemma-3-12b-it';
 
 function isBlockedHost(hostname: string): boolean {
   const h = hostname.toLowerCase();
