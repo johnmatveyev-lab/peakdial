@@ -105,8 +105,8 @@ export function analyzeLocalHardwareForAI(
 ) {
   const ramGB = overrideRamGB ?? (snap ? Math.max(4, Math.round(snap.memTotalGB)) : 16);
   const freeDiskGB = snap ? Math.round(snap.diskFreeGB) : 120;
-  const cores = snap ? Math.max(4, snap.cpuCores) : 8;
-  const thermal = snap?.thermalLabel ?? 'Cool';
+  const cores = snap ? Math.max(4, snap.cores) : 8;
+  const thermal = snap?.thermal ?? 'Cool';
   const estBandwidthGBs = burst
     ? Math.max(50, Math.round(burst.ramGbps * 5.2))
     : ramGB >= 64
