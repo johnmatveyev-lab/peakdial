@@ -52,7 +52,7 @@ const SAMPLE_REPORT: AuditReport = {
     httpsOk: true,
     hasHsts: true,
     hasCsp: false,
-    title: 'Peakdial — Performance monitor for Mac, iPhone & iPad',
+    title: 'Peakmaxx — Performance monitor for Mac, iPhone & iPad',
     h1Count: 1,
     imgCount: 4,
     imgWithAlt: 4,
@@ -99,7 +99,7 @@ function AuditPage() {
   }
 
   function copyShareCard() {
-    const text = `Website Audit for ${report.telemetry.url}: ${report.overall}/100 (${report.rating}) · TTFB ${report.telemetry.ttfbMs}ms · Powered by Peakdial`;
+    const text = `Website Audit for ${report.telemetry.url}: ${report.overall}/100 (${report.rating}) · TTFB ${report.telemetry.ttfbMs}ms · Powered by Peakmaxx`;
     navigator.clipboard?.writeText(text).catch(() => {});
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1800);
@@ -121,10 +121,10 @@ function AuditPage() {
           <header className="wrap">
             <a className="brand" href="/">
               <img width="44" height="44" src={icon} alt="" />
-              Peakdial
+              Peakmaxx
             </a>
             <nav aria-label="Main navigation">
-              <a href="/">Peakdial App</a>
+              <a href="/">Peakmaxx App</a>
               <a href="#report">Live Audit</a>
               <a href="#blueprint">Fix Blueprint</a>
             </nav>
@@ -277,7 +277,7 @@ function AuditPage() {
 
       <footer className="site-footer wrap">
         <div className="footer-shell glass-surface">
-          <a className="brand" href="/"><img width="44" height="44" src={icon} alt="" />Peakdial</a>
+          <a className="brand" href="/"><img width="44" height="44" src={icon} alt="" />Peakmaxx</a>
           <nav className="footer-nav" aria-label="Footer">
             <a href="/">Home</a>
             <a href={LINKS.privacy}>Privacy</a>

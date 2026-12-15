@@ -103,12 +103,12 @@ function AIScanPage() {
           <header className="wrap">
             <a className="brand" href="/">
               <img width="44" height="44" src={icon} alt="" />
-              Peakdial
+              Peakmaxx
             </a>
             <nav aria-label="Main navigation">
               <a href="/">Overview</a>
               <a href="#models">Model Fit</a>
-              <a href="#pro">Peakdial Pro</a>
+              <a href="#pro">Peakmaxx Pro</a>
               <span>
                 <AppleLogo weight="fill" />
                 AI Readiness
@@ -329,7 +329,7 @@ function AIScanPage() {
               <div>
                 <span className="section-eyebrow">
                   <Sparkle weight="fill" />
-                  Peakdial Pro Inside the App
+                  Peakmaxx Pro Inside the App
                 </span>
                 <h2>
                   Want exact kernel-level
@@ -338,8 +338,8 @@ function AIScanPage() {
                 </h2>
                 <p>
                   Browsers intentionally hide real unified memory pressure, thermal throttling, and true NVMe read speeds.
-                  Download Peakdial free for live CPU, RAM, Disk, and Score gauges—then unlock{' '}
-                  <strong>Peakdial Pro AI Fit</strong> right inside the app for hardware-verified model recommendations.
+                  Download Peakmaxx free for live CPU, RAM, Disk, and Score gauges—then unlock{' '}
+                  <strong>Peakmaxx Pro AI Fit</strong> right inside the app for hardware-verified model recommendations.
                 </p>
                 <ul className="pro-perks">
                   <li>
@@ -362,7 +362,7 @@ function AIScanPage() {
               </div>
 
               <div className="pro-cta-box">
-                <div className="store" role="group" aria-label="Download Peakdial">
+                <div className="store" role="group" aria-label="Download Peakmaxx">
                   <a className="store-btn store-mac" href={LINKS.macUrl} target="_blank" rel="noopener noreferrer">
                     <span className="store-icon" aria-hidden="true">
                       <AppleLogo weight="fill" />
@@ -387,7 +387,7 @@ function AIScanPage() {
                   </a>
                 </div>
                 <p className="pro-subnote">
-                  Core system gauges and burst tests are 100% free forever. Peakdial Pro AI Model Advisor is an optional
+                  Core system gauges and burst tests are 100% free forever. Peakmaxx Pro AI Model Advisor is an optional
                   one-time upgrade inside the app.
                 </p>
               </div>
@@ -400,7 +400,7 @@ function AIScanPage() {
         <div className="footer-shell glass-surface">
           <a className="brand" href="/">
             <img width="44" height="44" src={icon} alt="" />
-            Peakdial
+            Peakmaxx
           </a>
           <nav className="footer-nav" aria-label="Footer">
             <a href="/">Home</a>

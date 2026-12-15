@@ -24,12 +24,12 @@ const sections=[
  ['System performance','Compare CPU, memory, system load, and storage. The four bars show what’s pulling the score down.']
 ];
 const questions=[
- ['When can I download Peakdial?','Peakdial is a free universal download on the Mac App Store (macOS 13 or later) and the App Store for iPhone and iPad.'],
+ ['When can I download Peakmaxx?','Peakmaxx is a free universal download on the Mac App Store (macOS 13 or later) and the App Store for iPhone and iPad.'],
  ['How is the score calculated?','CPU headroom counts for 40% of the score, memory for 35%, system load for 15%, and storage for 10%. Scores from 85 to 100 are Peak, 65–84 are Good, 40–64 are Busy, and anything below 40 is Slow.'],
  ['Does the demo read my Mac?','No. The demo plays sample workloads. Even the burst test uses example results. The native Mac and iOS apps take live readings locally on-device with zero network connections.']
 ];
 
-function Brand(){return <a className="brand" href="#overview"><img width="44" height="44" src={icon} alt=""/>Peakdial</a>}
+function Brand(){return <a className="brand" href="#overview"><img width="44" height="44" src={icon} alt=""/>Peakmaxx</a>}
 
 function GlassSwitch({mode,onChange}:{mode:GlassMode;onChange:(m:GlassMode)=>void}){
  return <div className="glass-switch" role="radiogroup" aria-label="Glass surface style">
@@ -68,7 +68,7 @@ function Demo({end,glassMode,onGlassMode}:{end:()=>void;glassMode:GlassMode;onGl
  return <dialog className="theatre" aria-label="Interactive demo" ref={ref} onCancel={end}>
   <div className="stage">
    <div className="stage-bar">
-    <div><img src={icon} width="36" alt=""/>Peakdial demo</div>
+    <div><img src={icon} width="36" alt=""/>Peakmaxx demo</div>
     <div className="stage-tools">
      <GlassSwitch mode={glassMode} onChange={onGlassMode}/>
      <button type="button" className="stage-close" onClick={end} aria-label="Exit demo"><X weight="bold"/></button>
@@ -342,7 +342,7 @@ function Page(){
        <div className="actions">
         <button type="button" className="try" onClick={()=>show(true)} aria-haspopup="dialog"><Play weight="fill"/>Try the demo</button>
        </div>
-       <div className="store" role="group" aria-label="Download Peakdial">
+       <div className="store" role="group" aria-label="Download Peakmaxx">
         <a
          className="store-btn store-mac"
          href={LINKS.macUrl}
@@ -410,7 +410,7 @@ function Page(){
       <span className="section-eyebrow"><AppleLogo weight="fill"/>Details</span>
       <h2>Questions</h2>
       <p className="faq-lead">100% free, zero telemetry collected, and built natively for Apple silicon and Intel Macs alongside iPhone and iPad.</p>
-      <div className="store store-compact" role="group" aria-label="Download Peakdial">
+      <div className="store store-compact" role="group" aria-label="Download Peakmaxx">
        <a
         className="store-btn store-mac"
         href={LINKS.macUrl}

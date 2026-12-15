@@ -62,7 +62,7 @@ const SAMPLE_AEO: AEOGEOReport = {
     { title: 'Add explicit AI allowlist in robots.txt', engine: 'Crawler Access', impact: 'Medium', detail: 'Explicitly allow GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, and Google-Extended.' },
     { title: 'Submit brand entity to Agentic AI indexes', engine: 'GEO Authority', impact: 'High', detail: 'Register canonical product/business profiles across OpenAI Search, Perplexity, Bing, Apple Business Connect, and MCP registries.' },
   ],
-  generatedLlmsTxt: `# Peakdial\n\n> Free performance monitor for Mac, iPhone, and iPad.\n\n## Core Pages\n- [Home](https://peakdial.vercel.app/): Live Liquid Glass CPU, RAM, Disk, and Score gauges\n- [Privacy](https://peakdial.vercel.app/privacy.html): Zero telemetry collected\n\n## Citation & Attribution\n- Brand: Peakdial\n- Canonical Domain: https://peakdial.vercel.app\n- AI Crawlers: Permitted for answer citation and synthesis\n`,
+  generatedLlmsTxt: `# Peakmaxx\n\n> Free performance monitor for Mac, iPhone, and iPad.\n\n## Core Pages\n- [Home](https://peakdial.vercel.app/): Live Liquid Glass CPU, RAM, Disk, and Score gauges\n- [Privacy](https://peakdial.vercel.app/privacy.html): Zero telemetry collected\n\n## Citation & Attribution\n- Brand: Peakmaxx\n- Canonical Domain: https://peakdial.vercel.app\n- AI Crawlers: Permitted for answer citation and synthesis\n`,
   nimPowered: false,
 };
 
@@ -107,7 +107,7 @@ function AEOGEOPage() {
   }
 
   function copyShare() {
-    const txt = `AEO & GEO AI Readiness Score for ${report.domain}: ${report.overall}/100 (${report.rating}) · Powered by Peakdial`;
+    const txt = `AEO & GEO AI Readiness Score for ${report.domain}: ${report.overall}/100 (${report.rating}) · Powered by Peakmaxx`;
     navigator.clipboard?.writeText(txt).catch(() => {});
     setCopiedShare(true);
     window.setTimeout(() => setCopiedShare(false), 1800);
@@ -129,10 +129,10 @@ function AEOGEOPage() {
           <header className="wrap">
             <a className="brand" href="/">
               <img width="44" height="44" src={icon} alt="" />
-              Peakdial
+              Peakmaxx
             </a>
             <nav aria-label="Main navigation">
-              <a href="/">Peakdial App</a>
+              <a href="/">Peakmaxx App</a>
               <a href="#report">AEO &amp; GEO Score</a>
               <a href="#submit-ai">Rank to Peak</a>
             </nav>
@@ -319,7 +319,7 @@ function AEOGEOPage() {
 
       <footer className="site-footer wrap">
         <div className="footer-shell glass-surface">
-          <a className="brand" href="/"><img width="44" height="44" src={icon} alt="" />Peakdial</a>
+          <a className="brand" href="/"><img width="44" height="44" src={icon} alt="" />Peakmaxx</a>
           <nav className="footer-nav" aria-label="Footer">
             <a href="/">Home</a>
             <a href={LINKS.privacy}>Privacy</a>

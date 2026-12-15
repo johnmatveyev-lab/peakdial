@@ -90,10 +90,10 @@ function AIUsagePage() {
           <header className="wrap">
             <a className="brand" href="/">
               <img width="44" height="44" src={icon} alt="" />
-              Peakdial
+              Peakmaxx
             </a>
             <nav aria-label="Main navigation">
-              <a href="/">Peakdial App</a>
+              <a href="/">Peakmaxx App</a>
               <a href="#how">How It Works</a>
               <a href="#download">Get Early Access</a>
             </nav>
@@ -116,7 +116,7 @@ function AIUsagePage() {
                 on-device login cookies with zero third-party password sharing.
               </p>
 
-              <div className="store" role="group" aria-label="Download Peakdial">
+              <div className="store" role="group" aria-label="Download Peakmaxx">
                 <a className="store-btn store-mac" href={LINKS.macUrl} target="_blank" rel="noopener noreferrer">
                   <span className="store-icon" aria-hidden="true">
                     <AppleLogo weight="fill" />
@@ -216,7 +216,7 @@ function AIUsagePage() {
               <div>
                 <span className="section-eyebrow"><Cookie weight="fill" />100% Local Session Cookies · Zero Cloud Storage</span>
                 <h2>Stop guessing which AI subscription has headroom left.</h2>
-                <p>Join early access for the AI Subscription Usage Tracker add-on inside Peakdial for macOS &amp; iOS.</p>
+                <p>Join early access for the AI Subscription Usage Tracker add-on inside Peakmaxx for macOS &amp; iOS.</p>
                 {joined ? (
                   <p style={{ color: '#27E2A0', fontWeight: 700, marginTop: 14 }}>
                     <Check weight="bold" /> You&apos;re on the list ({email})! We&apos;ll send your TestFlight build link shortly.
@@ -250,7 +250,7 @@ function AIUsagePage() {
 
       <footer className="site-footer wrap">
         <div className="footer-shell glass-surface">
-          <a className="brand" href="/"><img width="44" height="44" src={icon} alt="" />Peakdial</a>
+          <a className="brand" href="/"><img width="44" height="44" src={icon} alt="" />Peakmaxx</a>
           <nav className="footer-nav" aria-label="Footer">
             <a href="/">Home</a>
             <a href={LINKS.privacy}>Privacy</a>

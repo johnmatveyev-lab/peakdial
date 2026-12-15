@@ -348,7 +348,7 @@ function Preview() {
   function handleProUpgrade() {
     Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     Alert.alert(
-      'Peakdial Pro — AI Model Advisor',
+      'Peakmaxx Pro — AI Model Advisor',
       `Unlock unlimited hardware-matched AI model recommendations across Coding, Reasoning, Everyday, Vision, and Ultra-Fast tasks.\n\nProduct ID: ${PRO_PRODUCT_ID}`,
       [
         { text: 'Cancel', style: 'cancel' },
@@ -368,7 +368,7 @@ function Preview() {
           <View style={st.top}>
             <View style={st.row}>
               <Image source={require('./assets/icon.png')} style={st.icon} />
-              <Text style={st.brand}>Peakdial</Text>
+              <Text style={st.brand}>Peakmaxx</Text>
             </View>
             <View style={st.row}>
               <Pressable
@@ -378,7 +378,7 @@ function Preview() {
                 }}
                 style={st.aiProPill}
                 accessibilityRole="button"
-                accessibilityLabel="Open Peakdial Pro AI Model Advisor"
+                accessibilityLabel="Open Peakmaxx Pro AI Model Advisor"
               >
                 <SymbolView name="sparkles" size={14} tintColor="#27E2A0" />
                 <Text style={st.aiProPillText}>{proUnlocked ? 'AI Fit' : 'AI Fit · Pro'}</Text>
@@ -533,13 +533,13 @@ function Preview() {
 
               {!proUnlocked ? (
                 <View style={[st.modalCard, st.proGateCard]}>
-                  <Text style={st.proGateTitle}>Unlock Peakdial Pro AI Fit</Text>
+                  <Text style={st.proGateTitle}>Unlock Peakmaxx Pro AI Fit</Text>
                   <Text style={st.modalMeta}>
                     See the complete task-by-task ranking (Coding, Reasoning, Everyday, Vision, Ultra-Fast), exact tokens/sec estimates, quantization picks, and one-tap Ollama install commands for your hardware.
                   </Text>
                   <Pressable onPress={handleProUpgrade} style={st.proBuyBtn} accessibilityRole="button">
                     <SymbolView name="sparkles" size={16} tintColor="#061426" />
-                    <Text style={st.proBuyBtnText}>Upgrade to Peakdial Pro · $4.99</Text>
+                    <Text style={st.proBuyBtnText}>Upgrade to Peakmaxx Pro · $4.99</Text>
                   </Pressable>
                   <Pressable onPress={() => setProUnlocked(true)} style={st.restoreBtn} accessibilityRole="button">
                     <Text style={st.restoreBtnText}>Restore Purchases</Text>
