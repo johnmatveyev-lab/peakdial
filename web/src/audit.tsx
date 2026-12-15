@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { useState, type FormEvent } from 'react';
-import { ArrowUp, Check, Copy, Lightning, ShieldCheck, Sparkle } from '@phosphor-icons/react';
+import { AppleLogo, ArrowUp, Check, Copy, Lightning, ShieldCheck, Sparkle } from '@phosphor-icons/react';
 import icon from './assets/icon.png';
 import { arc, colors, type Rating } from './model';
 import { LINKS } from './links';
@@ -119,15 +119,24 @@ function AuditPage() {
       <main>
         <section className="funnel-hero" id="top">
           <header className="wrap">
-            <a className="brand" href="/">
-              <img width="44" height="44" src={icon} alt="" />
-              Peakmaxx
-            </a>
-            <nav aria-label="Main navigation">
-              <a href="/">Peakmaxx App</a>
-              <a href="#report">Live Audit</a>
-              <a href="#blueprint">Fix Blueprint</a>
-            </nav>
+            <div className="nav-shell">
+              <a className="brand" href="/">
+                <img width="44" height="44" src={icon} alt="" />
+                PeakMaxx
+              </a>
+              <nav className="nav-links" aria-label="Main navigation">
+                <a href="/">Overview</a>
+                <a href="/ai-scan">AI Scan</a>
+                <a href="/audit" className="nav-active">Website Audit</a>
+                <a href="/aeo-geo">AEO &amp; GEO</a>
+                <a href="/ai-usage">AI Usage</a>
+              </nav>
+              <div className="nav-actions">
+                <a className="nav-dl-white" href={LINKS.macUrl} target="_blank" rel="noopener noreferrer">
+                  <AppleLogo weight="fill" />Download Free
+                </a>
+              </div>
+            </div>
           </header>
 
           <div className="funnel-hero-inner wrap">
@@ -138,7 +147,7 @@ function AuditPage() {
             <h1>
               Paste your URL.
               <br />
-              Uncover every speed &amp; SEO leak.
+              <span className="hero-title-accent">Uncover every speed &amp; SEO leak.</span>
             </h1>
             <p>
               Get a real server-side scan of TTFB, compression, security headers, metadata, and prioritized fixes in seconds—100%

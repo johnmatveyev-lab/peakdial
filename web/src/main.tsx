@@ -123,7 +123,7 @@ function Guide(){
   <div ref={sectionRef} className="guide wrap">
    <div className="guide-copy">
     <span className="section-eyebrow"><Speedometer weight="bold"/>Live Telemetry</span>
-    <h2>Four gauges.<br/>One glance.</h2>
+    <h2>Four gauges.<br/><span className="hero-title-accent">One glance.</span></h2>
     <div className="list glass-surface">{sections.map(([label,description],i)=>{
      const expanded=i===index&&shown, Icon=[Cpu,Memory,HardDrive,Speedometer][i];
      return <div className={'item'+(expanded?' is-open':'')} key={label}>
@@ -439,7 +439,7 @@ function Page(){
     <div className="suite wrap">
      <div className="suite-head">
       <span className="section-eyebrow"><Sparkle weight="fill"/>Peakmaxx Intelligence Suite</span>
-      <h2>More than gauges.<br/>Max your entire AI stack.</h2>
+      <h2>More than gauges.<br/><span className="hero-title-accent">Max your entire AI stack.</span></h2>
       <p>Every tool built on the same instant diagnostic engine—run free scans in seconds or unlock full automation.</p>
      </div>
      <div className="suite-grid">

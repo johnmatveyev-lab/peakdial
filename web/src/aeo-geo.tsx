@@ -1,6 +1,6 @@
 import { createRoot } from 'react-dom/client';
 import { useState, type FormEvent } from 'react';
-import { ArrowUp, Check, Copy, Lightning, RocketLaunch, ShieldCheck, Sparkle } from '@phosphor-icons/react';
+import { AppleLogo, ArrowUp, Check, Copy, Lightning, RocketLaunch, ShieldCheck, Sparkle } from '@phosphor-icons/react';
 import icon from './assets/icon.png';
 import { arc, colors, type Rating } from './model';
 import { LINKS } from './links';
@@ -158,15 +158,24 @@ function AEOGEOPage() {
       <main>
         <section className="aeo-hero" id="top">
           <header className="wrap">
-            <a className="brand" href="/">
-              <img width="44" height="44" src={icon} alt="" />
-              Peakmaxx
-            </a>
-            <nav aria-label="Main navigation">
-              <a href="/">Peakmaxx App</a>
-              <a href="#report">AEO &amp; GEO Score</a>
-              <a href="#submit-ai">Rank to Peak</a>
-            </nav>
+            <div className="nav-shell">
+              <a className="brand" href="/">
+                <img width="44" height="44" src={icon} alt="" />
+                PeakMaxx
+              </a>
+              <nav className="nav-links" aria-label="Main navigation">
+                <a href="/">Overview</a>
+                <a href="/ai-scan">AI Scan</a>
+                <a href="/audit">Website Audit</a>
+                <a href="/aeo-geo" className="nav-active">AEO &amp; GEO</a>
+                <a href="/ai-usage">AI Usage</a>
+              </nav>
+              <div className="nav-actions">
+                <a className="nav-dl-white" href={LINKS.macUrl} target="_blank" rel="noopener noreferrer">
+                  <AppleLogo weight="fill" />Download Free
+                </a>
+              </div>
+            </div>
           </header>
 
           <div className="aeo-hero-inner wrap">
@@ -177,7 +186,7 @@ function AEOGEOPage() {
             <h1>
               Does ChatGPT, Claude &amp;
               <br />
-              Perplexity cite your business?
+              <span className="hero-title-accent">Perplexity cite your business?</span>
             </h1>
             <p>
               Paste your URL to scan AI crawler access, <code>/llms.txt</code>, JSON-LD entity authority, and answer

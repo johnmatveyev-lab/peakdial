@@ -101,19 +101,24 @@ function AIScanPage() {
       <main>
         <section className="ai-hero" id="top">
           <header className="wrap">
-            <a className="brand" href="/">
-              <img width="44" height="44" src={icon} alt="" />
-              Peakmaxx
-            </a>
-            <nav aria-label="Main navigation">
-              <a href="/">Overview</a>
-              <a href="#models">Model Fit</a>
-              <a href="#pro">Peakmaxx Pro</a>
-              <span>
-                <AppleLogo weight="fill" />
-                AI Readiness
-              </span>
-            </nav>
+            <div className="nav-shell">
+              <a className="brand" href="/">
+                <img width="44" height="44" src={icon} alt="" />
+                PeakMaxx
+              </a>
+              <nav className="nav-links" aria-label="Main navigation">
+                <a href="/">Overview</a>
+                <a href="/ai-scan" className="nav-active">AI Scan</a>
+                <a href="/audit">Website Audit</a>
+                <a href="/aeo-geo">AEO &amp; GEO</a>
+                <a href="/ai-usage">AI Usage</a>
+              </nav>
+              <div className="nav-actions">
+                <a className="nav-dl-white" href={LINKS.macUrl} target="_blank" rel="noopener noreferrer">
+                  <AppleLogo weight="fill" />Download Free
+                </a>
+              </div>
+            </div>
           </header>
 
           <div className="ai-hero-grid wrap">
@@ -125,7 +130,7 @@ function AIScanPage() {
               <h1>
                 Which AI model fits
                 <br />
-                your system best?
+                <span className="hero-title-accent">your system best?</span>
               </h1>
               <p>
                 Run a free instant scan of your CPU, memory, and GPU to see which local LLMs—Llama, Qwen Coder, DeepSeek-R1,

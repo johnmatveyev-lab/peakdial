@@ -88,15 +88,24 @@ function AIUsagePage() {
       <main>
         <section className="usage-hero" id="top">
           <header className="wrap">
-            <a className="brand" href="/">
-              <img width="44" height="44" src={icon} alt="" />
-              Peakmaxx
-            </a>
-            <nav aria-label="Main navigation">
-              <a href="/">Peakmaxx App</a>
-              <a href="#how">How It Works</a>
-              <a href="#download">Get Early Access</a>
-            </nav>
+            <div className="nav-shell">
+              <a className="brand" href="/">
+                <img width="44" height="44" src={icon} alt="" />
+                PeakMaxx
+              </a>
+              <nav className="nav-links" aria-label="Main navigation">
+                <a href="/">Overview</a>
+                <a href="/ai-scan">AI Scan</a>
+                <a href="/audit">Website Audit</a>
+                <a href="/aeo-geo">AEO &amp; GEO</a>
+                <a href="/ai-usage" className="nav-active">AI Usage</a>
+              </nav>
+              <div className="nav-actions">
+                <a className="nav-dl-white" href={LINKS.macUrl} target="_blank" rel="noopener noreferrer">
+                  <AppleLogo weight="fill" />Download Free
+                </a>
+              </div>
+            </div>
           </header>
 
           <div className="usage-grid wrap">
@@ -108,7 +117,7 @@ function AIUsagePage() {
               <h1>
                 Every AI limit,
                 <br />
-                one Liquid Glass dial.
+                <span className="hero-title-accent">one Liquid Glass dial.</span>
               </h1>
               <p>
                 Track your <strong>Claude</strong>, <strong>ChatGPT</strong>, <strong>Grok</strong>, and{' '}

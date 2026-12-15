@@ -1009,7 +1009,7 @@ export function ScrollDialShowcase(){
 
     <div className="dial-story">
      <span className="section-eyebrow"><i style={{background:ink}}/>Performance Scale</span>
-     <h2>Four tiers.<br/>Instant read.</h2>
+     <h2>Four tiers.<br/><span className="hero-title-accent">Instant read.</span></h2>
      <p className="dial-lead">Every reading maps onto the same four-tier scale, so you can tell at a glance whether your Mac has headroom or a bottleneck.</p>
 
      <div className="tier-card glass-surface">

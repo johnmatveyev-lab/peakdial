@@ -63,9 +63,9 @@ header{padding-top:clamp(16px,1.9vw,28px);padding-bottom:clamp(10px,1.2vw,18px);
 nav svg,.store svg{font-size:1.3em}
 
 /* Hero grid — background stays locked while left copy crossfades smoothly with zero layout jump */
-.hero{flex:1;display:grid;grid-template-columns:46% 50%;justify-content:space-between;align-items:center;padding-block:clamp(6px,1.2vh,26px) clamp(22px,3.2vh,52px);position:relative;z-index:3}
-.copy{padding-top:0;text-shadow:0 3px 18px rgba(4,14,34,.62)}
-.hero-copy-stack{display:grid;align-items:end;position:relative}
+.hero{flex:1;display:grid;grid-template-columns:45.5% 50.5%;justify-content:space-between;align-items:center;padding-block:clamp(8px,1.4vh,24px) clamp(18px,2.4vh,38px);position:relative;z-index:3}
+.copy{padding-top:0;display:flex;flex-direction:column;align-items:flex-start;text-shadow:0 3px 18px rgba(4,14,34,.62)}
+.hero-copy-stack{display:grid;align-items:start;width:100%;position:relative}
 .hero-copy-slide{grid-area:1/1;will-change:opacity,transform,filter;transition:opacity .42s cubic-bezier(.22,1,.36,1),transform .48s cubic-bezier(.22,1,.36,1),filter .40s cubic-bezier(.22,1,.36,1)}
 .hero-copy-slide.is-active{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0px);pointer-events:auto;z-index:2}
 .hero-copy-slide.is-past{opacity:0;transform:translate3d(0,-16px,0) scale(.985);filter:blur(5px);pointer-events:none;z-index:1}
@@ -105,8 +105,8 @@ nav svg,.store svg{font-size:1.3em}
 .hero-dock-ribbon small{font-size:11px;font-weight:720;letter-spacing:.08em;color:#8fb0d8}
 .hero-dock-ribbon i{font-style:normal;opacity:.45}
 
-h1,.hero-title{font-size:clamp(54px,min(5.7vw,9.4vh),90px);line-height:1.01;font-weight:720;letter-spacing:-.032em}
-.copy>p,.hero-copy-slide>p{font-size:clamp(18px,1.62vw,25px);max-width:19.6em;line-height:1.38;letter-spacing:-.014em;color:#edf4ff;margin-top:.85em;text-wrap:pretty}
+h1,.hero-title{font-size:clamp(46px,min(4.9vw,8.4vh),78px);line-height:1.04;font-weight:720;letter-spacing:-.032em}
+.copy>p,.hero-copy-slide>p{font-size:clamp(16.5px,1.35vw,21px);max-width:26em;line-height:1.45;letter-spacing:-.012em;color:#e6f0ff;margin-top:.72em;text-wrap:pretty}
  .actions{margin-top:clamp(16px,1.8vw,26px);gap:12px;flex-wrap:wrap;font-size:clamp(15px,1.25vw,19px);font-weight:560;letter-spacing:-.01em}
 .try,.actions a,.pause{gap:.55em;white-space:nowrap}
 
