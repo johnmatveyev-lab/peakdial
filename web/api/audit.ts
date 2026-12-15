@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 const NIM_BASE = process.env.NVIDIA_NIM_BASE_URL || 'https://integrate.api.nvidia.com/v1';
-const NIM_MODEL = process.env.NVIDIA_NIM_MODEL || 'meta/llama-3.3-70b-instruct';
+const NIM_MODEL = process.env.NVIDIA_NIM_MODEL || 'openai/gpt-oss-120b';
 
 function isBlockedHost(hostname: string): boolean {
   const h = hostname.toLowerCase();
@@ -230,10 +230,15 @@ export default async function handler(req: IncomingMessage & { body?: unknown; q
           if (typeof parsed.summary === 'string' && parsed.summary.length > 10) aiSummary = parsed.summary;
           if (Array.isArray(parsed.findings) && parsed.findings.length > 0) findings = parsed.findings.slice(0, 6);
           nimPowered = true;
+        } else {
+          console.warn('[audit] NIM non-JSON content length:', raw.length);
         }
+      } else {
+        const errBody = await nimRes.text().catch(() => '');
+        console.warn('[audit] NIM HTTP', nimRes.status, errBody.slice(0, 180));
       }
-    } catch {
-      // Fallback to deterministic findings cleanly
+    } catch (e) {
+      console.warn('[audit] NIM exception:', (e as Error).message);
     }
   }
 
