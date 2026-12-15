@@ -1,0 +1,105 @@
+@import './site.css';
+
+/* ==========================================================================
+   AI MODEL COMPATIBILITY SCANNER LANDING PAGE (/ai-scan)
+   Matches Peakdial Convex Liquid Glass + Alpine Twilight Design System
+   ========================================================================== */
+.ai-hero{position:relative;min-height:100svh;display:flex;flex-direction:column;background:#102341 url('./assets/altitude.webp') center/cover no-repeat;overflow:clip;isolation:isolate}
+.ai-hero::after{content:"";position:absolute;inset:auto 0 0;height:160px;background:linear-gradient(to bottom,transparent,var(--page));pointer-events:none;z-index:1}
+.ai-hero-grid{position:relative;z-index:3;flex:1;display:grid;grid-template-columns:46% 50%;justify-content:space-between;align-items:center;gap:4%;padding-block:clamp(14px,2vh,40px) clamp(44px,6vh,86px)}
+.ai-hero-copy{text-shadow:0 3px 18px rgba(4,14,34,.62)}
+.ai-hero-copy h1{font-size:clamp(50px,min(5.4vw,9.2vh),84px);line-height:1.02;letter-spacing:-.03em}
+.ai-hero-copy>p{font-size:clamp(17px,1.45vw,22px);line-height:1.45;color:#edf4ff;margin-top:1em;max-width:25em;text-wrap:pretty}
+.ai-hero-actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px;margin-top:26px}
+.scan-btn{position:relative;display:inline-flex;align-items:center;gap:10px;padding:15px 26px;border-radius:999px;font-size:17px;font-weight:660;color:#ffffff;text-shadow:0 1px 10px rgba(2,8,22,.85);background:linear-gradient(154deg,rgba(39,226,160,.36) 0%,rgba(62,168,236,.24) 52%,rgba(14,38,76,.44) 100%);-webkit-backdrop-filter:blur(8px) saturate(1.65);backdrop-filter:blur(8px) saturate(1.65);box-shadow:0 14px 32px -8px rgba(2,9,24,.72),0 0 24px rgba(39,226,160,.24),inset 0 1.5px 3px rgba(255,255,255,.55)}
+.scan-btn::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;pointer-events:none;background:conic-gradient(from 295deg,#ffffff 0deg,#9ef6d4 52deg,rgba(160,210,248,.22) 110deg,#ffffff 184deg,#a6f7d8 232deg,rgba(155,202,244,.18) 295deg,#ffffff 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+.scan-btn:hover{transform:translateY(-2px);box-shadow:0 18px 38px -8px rgba(2,9,24,.80),0 0 32px rgba(39,226,160,.36),inset 0 1.5px 4px rgba(255,255,255,.72)}
+.scan-btn:disabled{opacity:.75;cursor:wait}
+.scan-note{font-size:13.5px;color:#cde0f7;display:inline-flex;align-items:center;gap:7px;opacity:.92}
+
+/* Live Scan Telemetry Card */
+.scan-card{padding:26px 28px;display:flex;flex-direction:column;gap:20px}
+.scan-card-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.scan-card-title{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:660;letter-spacing:-.02em}
+.scan-card-title i{width:10px;height:10px;border-radius:50%;background:var(--score-ink,#27E2A0);box-shadow:0 0 12px var(--score-ink,#27E2A0)}
+.scan-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:999px;font-size:13px;font-weight:660;color:var(--score-ink,#27E2A0);background:color-mix(in srgb,var(--score-ink,#27E2A0) 16%,rgba(4,12,26,.55));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--score-ink,#27E2A0) 68%,transparent)}
+
+.scan-gauge-row{display:grid;grid-template-columns:168px 1fr;gap:22px;align-items:center}
+.scan-ring{position:relative;width:168px;height:168px;display:grid;place-items:center}
+.scan-ring svg{width:100%;height:100%;display:block;filter:drop-shadow(0 8px 22px rgba(2,8,20,.65))}
+.scan-ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.scan-ring-score{font-size:44px;font-weight:740;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.scan-ring-label{font-size:12px;font-weight:620;letter-spacing:.06em;text-transform:uppercase;color:#bdd3ee;margin-top:4px}
+
+.scan-specs{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.scan-spec{padding:12px 14px;border-radius:16px;background:rgba(6,16,34,.44);border:1px solid rgba(215,234,255,.16);display:flex;flex-direction:column;gap:3px}
+.scan-spec span{font-size:12px;color:#a9c2e2;font-weight:520}
+.scan-spec strong{font-size:16px;font-weight:660;color:#ffffff;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.scan-controls{display:flex;flex-direction:column;gap:12px;padding-top:14px;border-top:1px solid rgba(215,234,255,.16)}
+.scan-control-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.scan-control-row label{font-size:13px;font-weight:600;color:#d6e6fa}
+.scan-select{appearance:none;background:rgba(8,20,42,.72);color:#f4f9ff;border:1px solid rgba(220,236,255,.28);border-radius:12px;padding:8px 14px;font:inherit;font-size:13.5px;font-weight:560;max-width:100%}
+.ram-pills{display:flex;flex-wrap:wrap;gap:6px}
+.ram-pills button{padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:600;color:#cbe0f8;background:rgba(10,24,48,.58);border:1px solid rgba(215,234,255,.18)}
+.ram-pills button:hover{color:#fff;background:rgba(255,255,255,.12)}
+.ram-pills button.active{color:#061426;background:linear-gradient(150deg,#ffffff,#cfe8ff);border-color:#fff}
+
+/* Results & Recommendations Section */
+.ai-results-band{position:relative;overflow-x:clip;padding-block:clamp(64px,7vw,116px);background:radial-gradient(ellipse 64% 52% at 24% 28%,rgba(39,226,160,.11),transparent 70%),radial-gradient(ellipse 56% 44% at 80% 72%,rgba(74,132,218,.16),transparent 70%),linear-gradient(180deg,var(--page) 0%,#0b172e 50%,var(--page) 100%)}
+.ai-results-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+.ai-results-head p{margin-top:12px;font-size:clamp(15.5px,1.2vw,19px);color:var(--muted);max-width:38em;line-height:1.5}
+.cat-tabs{position:relative;display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:999px;background:rgba(10,22,44,.64);border:1px solid rgba(220,236,255,.22)}
+.cat-tabs button{padding:7px 14px;border-radius:999px;font-size:13.5px;font-weight:600;color:#cfe2f8}
+.cat-tabs button:hover{color:#fff;background:rgba(255,255,255,.08)}
+.cat-tabs button.active{color:#fff;background:linear-gradient(150deg,rgba(255,255,255,.26),rgba(165,212,250,.16));box-shadow:inset 0 1px 0 rgba(255,255,255,.65)}
+
+.top-pick{padding:24px 28px;margin-bottom:24px;display:grid;grid-template-columns:1.25fr .95fr;gap:24px;align-items:center;background:linear-gradient(148deg,rgba(39,226,160,.16) 0%,rgba(16,38,72,.44) 55%,rgba(7,16,34,.66) 100%)}
+.top-pick-badge{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;color:#27E2A0;background:rgba(39,226,160,.16);border:1px solid rgba(39,226,160,.45);margin-bottom:12px}
+.top-pick h3{font-size:clamp(26px,2.4vw,36px);letter-spacing:-.03em}
+.top-pick p{margin-top:8px;color:#dbe9fa;font-size:16px;line-height:1.5}
+.top-pick-stats{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.top-pick-stats span{padding:6px 12px;border-radius:999px;font-size:13.5px;font-weight:600;background:rgba(6,16,34,.52);border:1px solid rgba(220,236,255,.20);font-variant-numeric:tabular-nums}
+.cmd-box{padding:16px 18px;border-radius:20px;background:rgba(5,12,26,.72);border:1px solid rgba(220,236,255,.22);display:flex;flex-direction:column;gap:10px}
+.cmd-box small{font-size:12px;color:#9eb8d9;text-transform:uppercase;letter-spacing:.05em;font-weight:640}
+.cmd-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cmd-row code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:14px;color:#9ef6d4;word-break:break-all}
+.copy-btn{flex:none;padding:7px 13px;border-radius:999px;font-size:13px;font-weight:620;color:#fff;background:rgba(255,255,255,.14);border:1px solid rgba(230,244,255,.28);display:inline-flex;align-items:center;gap:6px}
+.copy-btn:hover{background:rgba(255,255,255,.24)}
+
+.model-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.model-card{padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.model-card.no-fit{opacity:.72}
+.model-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.model-card-head h3{font-size:20px;font-weight:660;letter-spacing:-.02em}
+.model-card-meta{font-size:13px;color:#a9c2e2;margin-top:3px}
+.fit-pill{flex:none;display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;font-size:12.5px;font-weight:660;color:var(--fit-ink);background:color-mix(in srgb,var(--fit-ink) 16%,rgba(4,12,26,.55));border:1px solid color-mix(in srgb,var(--fit-ink) 58%,transparent)}
+.fit-pill i{width:7px;height:7px;border-radius:50%;background:currentColor}
+.model-card p{font-size:14.5px;line-height:1.48;color:#d2e2f6}
+.model-card-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:1px solid rgba(215,234,255,.14);font-size:13.5px;font-variant-numeric:tabular-nums}
+.model-speed{font-weight:660;color:#ffffff}
+.model-verdict{color:#a8c1e0}
+
+/* Peakdial Pro Native App Upsell Band */
+.pro-upsell-band{position:relative;overflow-x:clip;padding-block:clamp(48px,6vw,92px);background:radial-gradient(ellipse 62% 52% at 50% 50%,rgba(84,146,232,.18),transparent 72%),var(--page)}
+.pro-upsell-card{padding:clamp(28px,3.6vw,48px);display:grid;grid-template-columns:1.15fr .85fr;gap:32px;align-items:center;background:linear-gradient(150deg,rgba(255,255,255,.14) 0%,rgba(22,48,88,.44) 50%,rgba(8,18,38,.72) 100%)}
+.pro-upsell-card h2{font-size:clamp(30px,3vw,48px);line-height:1.06}
+.pro-upsell-card>div>p{margin-top:14px;font-size:clamp(15.5px,1.18vw,19px);line-height:1.54;color:#dce9fa;max-width:34em}
+.pro-perks{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:10px 18px}
+.pro-perks li{display:flex;align-items:center;gap:9px;font-size:14.5px;color:#edf5ff;font-weight:540}
+.pro-perks li svg{color:#27E2A0;flex:none;font-size:18px}
+.pro-cta-box{display:flex;flex-direction:column;gap:14px}
+.pro-cta-box .store{margin-top:0;flex-direction:column}
+.pro-cta-box .store-btn{width:100%}
+.pro-subnote{font-size:13px;color:#aac2e0;line-height:1.45}
+
+@media (max-width:960px){
+ .ai-hero-grid,.top-pick,.pro-upsell-card{grid-template-columns:1fr}
+ .model-grid{grid-template-columns:1fr}
+ .pro-perks{grid-template-columns:1fr}
+}
+@media (max-width:600px){
+ .scan-gauge-row{grid-template-columns:1fr;justify-items:center}
+ .scan-specs{width:100%}
+ .scan-card{padding:20px 18px}
+}

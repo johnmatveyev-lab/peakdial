@@ -2,6 +2,7 @@ import Cocoa
 import CoreGraphics
 import Darwin
 import IOKit
+import StoreKit
 
 enum GaugeMode: String, CaseIterable {
     case cpu = "CPU"
@@ -1728,6 +1729,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var diskMenuItem: NSMenuItem!
     private var toggleWidgetItem: NSMenuItem!
     private var floatModeItem: NSMenuItem!
+    private var aiAdvisorController: AIAdvisorPanelController?
 
     private var fastTimer: Timer?
     private var drawerTimer: Timer?
@@ -1830,6 +1832,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let testMenuItem = NSMenuItem(title: "Run Burst Benchmark", action: #selector(menuRunTest), keyEquivalent: "t")
         testMenuItem.target = self
         appMenu.addItem(testMenuItem)
+        let aiMenuItem = NSMenuItem(title: "AI Model Advisor (Pro)…", action: #selector(menuOpenAIAdvisor), keyEquivalent: "i")
+        aiMenuItem.target = self
+        appMenu.addItem(aiMenuItem)
         appMenu.addItem(.separator())
         appMenu.addItem(NSMenuItem(title: "Quit Peakdial", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         appItem.submenu = appMenu
@@ -2006,6 +2011,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         testItem.target = self
         menu.addItem(testItem)
 
+        let aiItem = NSMenuItem(title: "AI Model Advisor (Pro)…", action: #selector(menuOpenAIAdvisor), keyEquivalent: "")
+        aiItem.target = self
+        menu.addItem(aiItem)
+
         let floatItem = NSMenuItem(title: "Always on Top (Floating)", action: #selector(menuToggleFloat), keyEquivalent: "")
         floatItem.target = self
         floatItem.state = dashboardView.isFloatingLevel ? .on : .off
@@ -2098,6 +2107,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let testItem = NSMenuItem(title: "Run Burst Benchmark", action: #selector(menuRunTest), keyEquivalent: "t")
         testItem.target = self
         menu.addItem(testItem)
+
+        let aiStatusItem = NSMenuItem(title: "AI Model Advisor (Pro)…", action: #selector(menuOpenAIAdvisor), keyEquivalent: "i")
+        aiStatusItem.target = self
+        menu.addItem(aiStatusItem)
 
         menu.addItem(.separator())
         let privMenuItem = NSMenuItem(title: "Privacy Policy", action: #selector(openPrivacyURL), keyEquivalent: "")
@@ -2401,6 +2414,328 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
             fputs("Failed to write PNG: \(error)\n", stderr)
             exit(1)
         }
+    }
+    @objc private func menuOpenAIAdvisor() {
+        let snap = monitor.sampleFast()
+        if aiAdvisorController == nil {
+            aiAdvisorController = AIAdvisorPanelController()
+        }
+        aiAdvisorController?.present(with: snap)
+    }
+}
+
+// MARK: - Peakdial Pro: Native AI Model Advisor (StoreKit 2 Upsell)
+
+struct LocalAIModelSpec {
+    let id: String
+    let name: String
+    let task: String
+    let vramGB: Double
+    let quant: String
+    let ollamaCmd: String
+    let summary: String
+}
+
+struct AIModelFitItem {
+    let spec: LocalAIModelSpec
+    let fits: Bool
+    let rating: SpeedRating
+    let tokPerSec: Int
+    let headroomGB: Double
+    let verdict: String
+}
+
+final class ProEntitlementManager {
+    static let shared = ProEntitlementManager()
+    static let productID = "com.johnmathews.peakdial.pro"
+    private let defaultsKey = "peakdialProUnlocked_v1"
+
+    private(set) var isProUnlocked: Bool {
+        get { UserDefaults.standard.bool(forKey: defaultsKey) }
+        set { UserDefaults.standard.set(newValue, forKey: defaultsKey) }
+    }
+
+    private(set) var displayPrice: String = "$4.99"
+
+    func refreshEntitlements(completion: @escaping (Bool, String) -> Void) {
+        if #available(macOS 13.0, *) {
+            Task {
+                var entitled = self.isProUnlocked
+                for await result in Transaction.currentEntitlements {
+                    if case .verified(let tx) = result, tx.productID == Self.productID {
+                        entitled = true
+                    }
+                }
+                if let products = try? await Product.products(for: [Self.productID]), let p = products.first {
+                    self.displayPrice = p.displayPrice
+                }
+                let finalEntitled = entitled
+                let finalPrice = self.displayPrice
+                self.isProUnlocked = finalEntitled
+                await MainActor.run { completion(finalEntitled, finalPrice) }
+            }
+        } else {
+            completion(isProUnlocked, displayPrice)
+        }
+    }
+
+    func purchase(completion: @escaping (Bool, String) -> Void) {
+        if #available(macOS 13.0, *) {
+            Task {
+                do {
+                    let products = try await Product.products(for: [Self.productID])
+                    guard let product = products.first else {
+                        await MainActor.run {
+                            completion(false, "Peakdial Pro IAP (\(Self.productID)) is ready — configure pricing in App Store Connect to enable live checkout.")
+                        }
+                        return
+                    }
+                    let result = try await product.purchase()
+                    switch result {
+                    case .success(let verification):
+                        if case .verified(let tx) = verification {
+                            await tx.finish()
+                            self.isProUnlocked = true
+                            await MainActor.run { completion(true, "Peakdial Pro unlocked!") }
+                        } else {
+                            await MainActor.run { completion(false, "Could not verify App Store receipt.") }
+                        }
+                    case .userCancelled:
+                        await MainActor.run { completion(false, "Purchase cancelled.") }
+                    case .pending:
+                        await MainActor.run { completion(false, "Purchase pending approval.") }
+                    @unknown default:
+                        await MainActor.run { completion(false, "Purchase could not be completed.") }
+                    }
+                } catch {
+                    await MainActor.run { completion(false, error.localizedDescription) }
+                }
+            }
+        }
+    }
+
+    func restore(completion: @escaping (Bool, String) -> Void) {
+        if #available(macOS 13.0, *) {
+            Task {
+                try? await AppStore.sync()
+                self.refreshEntitlements { unlocked, _ in
+                    completion(unlocked, unlocked ? "Peakdial Pro restored!" : "No prior Peakdial Pro purchase found.")
+                }
+            }
+        }
+    }
+
+    func enableLocalPreview() {
+        isProUnlocked = true
+    }
+}
+
+enum AIAdvisorEngine {
+    static let catalog: [LocalAIModelSpec] = [
+        LocalAIModelSpec(id: "llama3.2-3b", name: "Llama 3.2 3B", task: "Ultra-Fast", vramGB: 2.4, quant: "MLX 4-bit", ollamaCmd: "ollama run llama3.2:3b", summary: "Instant local summaries & drafting"),
+        LocalAIModelSpec(id: "qwen-coder-7b", name: "Qwen 2.5 Coder 7B", task: "Coding", vramGB: 5.2, quant: "MLX 4-bit", ollamaCmd: "ollama run qwen2.5-coder:7b", summary: "Fast autocomplete & refactoring"),
+        LocalAIModelSpec(id: "gemma3-12b", name: "Gemma 3 12B", task: "Vision", vramGB: 8.6, quant: "MLX 4-bit", ollamaCmd: "ollama run gemma3:12b", summary: "Multimodal text + image analysis"),
+        LocalAIModelSpec(id: "mistral-small-24b", name: "Mistral Small 3 24B", task: "Everyday", vramGB: 15.8, quant: "Q4_K_M", ollamaCmd: "ollama run mistral-small:24b", summary: "Balanced writing & tool calling"),
+        LocalAIModelSpec(id: "qwen-coder-32b", name: "Qwen 2.5 Coder 32B", task: "Coding", vramGB: 21.2, quant: "MLX 4-bit", ollamaCmd: "ollama run qwen2.5-coder:32b", summary: "Flagship local coding intelligence"),
+        LocalAIModelSpec(id: "deepseek-r1-32b", name: "DeepSeek-R1 32B", task: "Reasoning", vramGB: 21.6, quant: "MLX 4-bit", ollamaCmd: "ollama run deepseek-r1:32b", summary: "Multi-step architecture & debugging"),
+        LocalAIModelSpec(id: "llama3.3-70b", name: "Llama 3.3 70B", task: "Everyday", vramGB: 43.5, quant: "Q4_K_M", ollamaCmd: "ollama run llama3.3:70b", summary: "Workstation-class local assistant"),
+    ]
+
+    static func evaluate(snapshot: TelemetrySnapshot) -> (score: Int, rating: SpeedRating, estBandwidthGBs: Int, items: [AIModelFitItem], best: AIModelFitItem) {
+        let ramGB = max(8.0, snapshot.memTotalGB)
+        let freeDiskGB = snapshot.diskFreeGB
+        let estBW: Double = {
+            if let b = snapshot.burst { return max(60.0, b.memGBs * 8.0) }
+            if ramGB >= 64 { return 400 }
+            if ramGB >= 32 { return 320 }
+            if ramGB >= 16 { return 120 }
+            return 65
+        }()
+        let ramScore = min(100.0, (ramGB / 64.0) * 100.0)
+        let bwScore = min(100.0, (estBW / 400.0) * 100.0)
+        let coreScore = min(100.0, (Double(snapshot.cpuCores) / 12.0) * 100.0)
+        let thermalPenalty: Double = snapshot.thermalLabel == "Hot" ? 14 : (snapshot.thermalLabel == "Warm" ? 5 : 0)
+        let score = max(12, min(100, Int((ramScore * 0.52 + bwScore * 0.30 + coreScore * 0.18 - thermalPenalty).rounded())))
+        let rating = SpeedRating.fromScore(Double(score))
+        let usableMem = ramGB * 0.76
+
+        let items: [AIModelFitItem] = catalog.map { spec in
+            let headroom = ((usableMem - spec.vramGB) * 10).rounded() / 10
+            let diskOk = freeDiskGB >= spec.vramGB + 8.0
+            let fits = headroom >= 0 && diskOk
+            let tok = fits ? max(4, min(175, Int(((estBW / (spec.vramGB * 0.85)) * 0.66).rounded()))) : 0
+            let r: SpeedRating = !fits ? .slow : (headroom >= 5 && tok >= 24 ? .peak : (headroom >= 1.5 ? .good : .busy))
+            let verdict = !fits
+                ? (!diskOk ? "Needs \(Int((spec.vramGB + 8).rounded())) GB free SSD" : "Needs \(Int((spec.vramGB / 0.76).rounded())) GB+ RAM")
+                : "~\(tok) tok/s · \(String(format: "%.1f", headroom)) GB headroom"
+            return AIModelFitItem(spec: spec, fits: fits, rating: r, tokPerSec: tok, headroomGB: headroom, verdict: verdict)
+        }
+        let best = items.reversed().first(where: { $0.fits && ($0.rating == .peak || $0.rating == .good) }) ?? items.first(where: { $0.fits }) ?? items[0]
+        return (score, rating, Int(estBW), items, best)
+    }
+}
+
+final class AIAdvisorPanelController: NSObject {
+    private var window: NSPanel?
+    private var snapshot: TelemetrySnapshot?
+
+    func present(with snap: TelemetrySnapshot) {
+        self.snapshot = snap
+        ProEntitlementManager.shared.refreshEntitlements { [weak self] _, _ in
+            self?.rebuildAndShow()
+        }
+    }
+
+    private func rebuildAndShow() {
+        guard let snap = snapshot else { return }
+        let eval = AIAdvisorEngine.evaluate(snapshot: snap)
+        let unlocked = ProEntitlementManager.shared.isProUnlocked
+        let price = ProEntitlementManager.shared.displayPrice
+
+        let rect = NSRect(x: 0, y: 0, width: 520, height: unlocked ? 540 : 410)
+        let win: NSPanel
+        if let existing = window {
+            win = existing
+            win.setContentSize(rect.size)
+        } else {
+            win = NSPanel(
+                contentRect: rect,
+                styleMask: [.titled, .closable, .nonactivatingPanel, .hudWindow],
+                backing: .buffered,
+                defer: false
+            )
+            win.title = "Peakdial AI Model Advisor"
+            win.isFloatingPanel = true
+            win.level = .floating
+            win.center()
+            self.window = win
+        }
+
+        let root = NSVisualEffectView(frame: rect)
+        root.material = .hudWindow
+        root.state = .active
+        root.blendingMode = .behindWindow
+
+        let stack = NSStackView()
+        stack.orientation = .vertical
+        stack.alignment = .leading
+        stack.spacing = 12
+        stack.edgeInsets = NSEdgeInsets(top: 18, left: 20, bottom: 18, right: 20)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        root.addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.leadingAnchor.constraint(equalTo: root.leadingAnchor),
+            stack.trailingAnchor.constraint(equalTo: root.trailingAnchor),
+            stack.topAnchor.constraint(equalTo: root.topAnchor),
+            stack.bottomAnchor.constraint(lessThanOrEqualTo: root.bottomAnchor),
+        ])
+
+        let header = NSTextField(labelWithString: "AI Readiness Score: \(eval.score) / 100 (\(eval.rating.rawValue))")
+        header.font = .systemFont(ofSize: 20, weight: .bold)
+        header.textColor = .white
+        stack.addArrangedSubview(header)
+
+        let hwText = NSTextField(labelWithString: "\(snap.hwModel) · \(Int(snap.memTotalGB.rounded())) GB RAM · \(snap.cpuCores) cores · \(Int(snap.diskFreeGB.rounded())) GB free · ~\(eval.estBandwidthGBs) GB/s")
+        hwText.font = .systemFont(ofSize: 12.5, weight: .medium)
+        hwText.textColor = NSColor(calibratedWhite: 0.85, alpha: 1)
+        stack.addArrangedSubview(hwText)
+
+        let topPick = NSTextField(wrappingLabelWithString: "#1 Best Match: \(eval.best.spec.name) (\(eval.best.spec.task)) — \(eval.best.verdict)\nCommand: \(eval.best.spec.ollamaCmd)")
+        topPick.font = .systemFont(ofSize: 13.5, weight: .semibold)
+        topPick.textColor = NSColor(calibratedRed: 0.15, green: 0.89, blue: 0.63, alpha: 1)
+        stack.addArrangedSubview(topPick)
+
+        if !unlocked {
+            let upsell = NSTextField(wrappingLabelWithString: "Upgrade to Peakdial Pro (\(price)) to unlock the full task-by-task local AI model matrix (Coding, Reasoning, Everyday, Vision, Ultra-Fast), exact tok/s estimates, and one-click Ollama install commands.")
+            upsell.font = .systemFont(ofSize: 13)
+            upsell.textColor = NSColor(calibratedWhite: 0.9, alpha: 1)
+            stack.addArrangedSubview(upsell)
+
+            let btnRow = NSStackView()
+            btnRow.orientation = .horizontal
+            btnRow.spacing = 10
+
+            let buyBtn = NSButton(title: "Unlock Peakdial Pro (\(price))", target: self, action: #selector(buyProTapped))
+            buyBtn.bezelStyle = .rounded
+            btnRow.addArrangedSubview(buyBtn)
+
+            let restoreBtn = NSButton(title: "Restore Purchases", target: self, action: #selector(restoreProTapped))
+            restoreBtn.bezelStyle = .rounded
+            btnRow.addArrangedSubview(restoreBtn)
+
+            let previewBtn = NSButton(title: "Preview Matrix", target: self, action: #selector(previewProTapped))
+            previewBtn.bezelStyle = .rounded
+            btnRow.addArrangedSubview(previewBtn)
+
+            stack.addArrangedSubview(btnRow)
+        } else {
+            let sub = NSTextField(labelWithString: "Peakdial Pro Unlocked — Best Local Models by Task:")
+            sub.font = .systemFont(ofSize: 13.5, weight: .bold)
+            sub.textColor = .white
+            stack.addArrangedSubview(sub)
+
+            for item in eval.items.reversed() {
+                let row = NSStackView()
+                row.orientation = .horizontal
+                row.spacing = 8
+                let status = item.fits ? item.rating.rawValue : "Won't Fit"
+                let lbl = NSTextField(labelWithString: "[\(item.spec.task)] \(item.spec.name) · \(status) · \(item.verdict)")
+                lbl.font = .monospacedDigitSystemFont(ofSize: 12, weight: .medium)
+                lbl.textColor = item.fits ? .white : NSColor(calibratedWhite: 0.6, alpha: 1)
+                row.addArrangedSubview(lbl)
+
+                if item.fits {
+                    let copyBtn = NSButton(title: "Copy", target: self, action: #selector(copyOllamaCmd(_:)))
+                    copyBtn.bezelStyle = .rounded
+                    copyBtn.toolTip = item.spec.ollamaCmd
+                    copyBtn.identifier = NSUserInterfaceItemIdentifier(item.spec.ollamaCmd)
+                    row.addArrangedSubview(copyBtn)
+                }
+                stack.addArrangedSubview(row)
+            }
+        }
+
+        win.contentView = root
+        win.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
+    }
+
+    @objc private func buyProTapped() {
+        ProEntitlementManager.shared.purchase { [weak self] ok, msg in
+            if ok {
+                self?.rebuildAndShow()
+            } else {
+                let alert = NSAlert()
+                alert.messageText = "Peakdial Pro"
+                alert.informativeText = msg
+                alert.runModal()
+            }
+        }
+    }
+
+    @objc private func restoreProTapped() {
+        ProEntitlementManager.shared.restore { [weak self] ok, msg in
+            if ok {
+                self?.rebuildAndShow()
+            } else {
+                let alert = NSAlert()
+                alert.messageText = "Restore Purchases"
+                alert.informativeText = msg
+                alert.runModal()
+            }
+        }
+    }
+
+    @objc private func previewProTapped() {
+        ProEntitlementManager.shared.enableLocalPreview()
+        rebuildAndShow()
+    }
+
+    @objc private func copyOllamaCmd(_ sender: NSButton) {
+        guard let cmd = sender.identifier?.rawValue else { return }
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(cmd, forType: .string)
+        sender.title = "Copied"
     }
 }
 

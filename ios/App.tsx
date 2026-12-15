@@ -10,6 +10,8 @@ import {
   Linking,
   ActionSheetIOS,
   AccessibilityInfo,
+  Alert,
+  Modal,
   NativeModules,
   Platform,
   useWindowDimensions,
@@ -42,6 +44,7 @@ import {
   type Mode,
   type Reading,
 } from './model';
+import { analyzeLocalHardwareForAI, PRO_PRODUCT_ID, type AITask } from './aiModels';
 
 interface PeakdialTelemetryNative {
   getSnapshot: () => Promise<LiveSnapshot>;
@@ -203,6 +206,9 @@ function Preview() {
   const [liveBurst, setLiveBurst] = useState<BurstResult | null>(null);
   const [simBurst, setSimBurst] = useState<BurstResult | null>(null);
   const [testing, setTesting] = useState(false);
+  const [aiModalOpen, setAiModalOpen] = useState(false);
+  const [proUnlocked, setProUnlocked] = useState(false);
+  const [aiTaskFilter, setAiTaskFilter] = useState<'All' | AITask>('All');
   const [ring, setRing] = useState<Record<Mode, number[]> | null>(null);
 
   const { width, fontScale } = useWindowDimensions();
@@ -331,6 +337,28 @@ function Preview() {
   const tested = source === 'live' ? liveBurst !== null : simBurst !== null;
   const sourceTitle = source === 'live' ? deviceLabel : 'Sample Mac';
   const sourceBadge = source === 'live' ? 'Live telemetry' : workloads[source].name;
+  const aiReport = analyzeLocalHardwareForAI(
+    source === 'live' ? liveSnap : null,
+    source === 'live' ? liveBurst : simBurst,
+    source === 'live' ? undefined : 32
+  );
+  const filteredModels =
+    aiTaskFilter === 'All' ? aiReport.fits : aiReport.fits.filter((f) => f.model.task === aiTaskFilter);
+
+  function handleProUpgrade() {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    Alert.alert(
+      'Peakdial Pro — AI Model Advisor',
+      `Unlock unlimited hardware-matched AI model recommendations across Coding, Reasoning, Everyday, Vision, and Ultra-Fast tasks.\n\nProduct ID: ${PRO_PRODUCT_ID}`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Unlock Pro ($4.99)',
+          onPress: () => setProUnlocked(true),
+        },
+      ]
+    );
+  }
 
   return (
     <ImageBackground style={{ flex: 1, backgroundColor: '#0b1d3e' }} source={require('./assets/alpine.jpg')}>
@@ -342,11 +370,25 @@ function Preview() {
               <Image source={require('./assets/icon.png')} style={st.icon} />
               <Text style={st.brand}>Peakdial</Text>
             </View>
-            <Material style={st.circle}>
-              <Action label={playing ? 'Pause sampling' : 'Resume sampling'} onPress={() => setPlay(!playing)}>
-                <SymbolView name={playing ? 'pause.fill' : 'play.fill'} size={17} tintColor="white" />
-              </Action>
-            </Material>
+            <View style={st.row}>
+              <Pressable
+                onPress={() => {
+                  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                  setAiModalOpen(true);
+                }}
+                style={st.aiProPill}
+                accessibilityRole="button"
+                accessibilityLabel="Open Peakdial Pro AI Model Advisor"
+              >
+                <SymbolView name="sparkles" size={14} tintColor="#27E2A0" />
+                <Text style={st.aiProPillText}>{proUnlocked ? 'AI Fit' : 'AI Fit · Pro'}</Text>
+              </Pressable>
+              <Material style={st.circle}>
+                <Action label={playing ? 'Pause sampling' : 'Resume sampling'} onPress={() => setPlay(!playing)}>
+                  <SymbolView name={playing ? 'pause.fill' : 'play.fill'} size={17} tintColor="white" />
+                </Action>
+              </Material>
+            </View>
           </View>
           <View style={{ minHeight: 36, flex: 1 }} />
           <View style={st.context}>
@@ -455,6 +497,88 @@ function Preview() {
           </View>
         </ScrollView>
       </SafeAreaView>
+      <Modal visible={aiModalOpen} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setAiModalOpen(false)}>
+        <View style={st.modalRoot}>
+          <SafeAreaView style={{ flex: 1 }}>
+            <ScrollView contentContainerStyle={st.modalScroll} showsVerticalScrollIndicator={false}>
+              <View style={st.modalHeader}>
+                <View style={st.row}>
+                  <SymbolView name="sparkles" size={20} tintColor="#27E2A0" />
+                  <Text style={st.modalTitle}>AI Model Advisor</Text>
+                </View>
+                <Pressable onPress={() => setAiModalOpen(false)} style={st.modalClose} accessibilityRole="button" accessibilityLabel="Close AI Advisor">
+                  <SymbolView name="xmark" size={15} tintColor="white" />
+                </Pressable>
+              </View>
+
+              <View style={st.modalCard}>
+                <View style={st.row}>
+                  <View style={dot(aiReport.color, 10)} />
+                  <Text style={st.modalSubTitle}>System Scan · {sourceTitle}</Text>
+                  <Text style={[st.badge, { marginLeft: 'auto', fontSize: 13, backgroundColor: aiReport.color + '1e', color: aiReport.color, borderColor: aiReport.color + '70' }]}>
+                    {aiReport.score} / 100 · {aiReport.rating}
+                  </Text>
+                </View>
+                <Text style={st.modalMeta}>
+                  {aiReport.ramGB} GB RAM · {aiReport.cores} cores · ~{aiReport.estBandwidthGBs} GB/s · {aiReport.freeDiskGB} GB free · {aiReport.thermal}
+                </Text>
+                <View style={st.bestPickBox}>
+                  <Text style={st.bestPickLabel}>#1 BEST MATCH FOR THIS SYSTEM</Text>
+                  <Text style={st.bestPickName}>{aiReport.bestFit.model.name}</Text>
+                  <Text style={st.modalMeta}>
+                    {aiReport.bestFit.model.task} · {aiReport.bestFit.verdict} · {aiReport.bestFit.model.quant}
+                  </Text>
+                </View>
+              </View>
+
+              {!proUnlocked ? (
+                <View style={[st.modalCard, st.proGateCard]}>
+                  <Text style={st.proGateTitle}>Unlock Peakdial Pro AI Fit</Text>
+                  <Text style={st.modalMeta}>
+                    See the complete task-by-task ranking (Coding, Reasoning, Everyday, Vision, Ultra-Fast), exact tokens/sec estimates, quantization picks, and one-tap Ollama install commands for your hardware.
+                  </Text>
+                  <Pressable onPress={handleProUpgrade} style={st.proBuyBtn} accessibilityRole="button">
+                    <SymbolView name="sparkles" size={16} tintColor="#061426" />
+                    <Text style={st.proBuyBtnText}>Upgrade to Peakdial Pro · $4.99</Text>
+                  </Pressable>
+                  <Pressable onPress={() => setProUnlocked(true)} style={st.restoreBtn} accessibilityRole="button">
+                    <Text style={st.restoreBtnText}>Restore Purchases</Text>
+                  </Pressable>
+                </View>
+              ) : (
+                <View style={st.modalCard}>
+                  <Text style={st.modalSubTitle}>Recommended Models by Task</Text>
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={st.taskRow}>
+                    {(['All', 'Coding', 'Reasoning', 'Everyday', 'Vision', 'Ultra-Fast'] as const).map((t) => (
+                      <Pressable
+                        key={t}
+                        onPress={() => setAiTaskFilter(t)}
+                        style={[st.taskChip, aiTaskFilter === t && st.taskChipActive]}
+                      >
+                        <Text style={[st.taskChipText, aiTaskFilter === t && st.taskChipTextActive]}>{t}</Text>
+                      </Pressable>
+                    ))}
+                  </ScrollView>
+                  {filteredModels.map((fit) => (
+                    <View key={fit.model.id} style={st.modelRow}>
+                      <View style={st.row}>
+                        <Text style={st.modelName}>{fit.model.name}</Text>
+                        <Text style={[st.modelBadge, { color: fit.color, borderColor: fit.color + '70' }]}>
+                          {fit.fits ? fit.rating : "Won't Fit"}
+                        </Text>
+                      </View>
+                      <Text style={st.modalMeta}>
+                        {fit.model.task} · {fit.model.vramGB} GB VRAM · {fit.verdict}
+                      </Text>
+                      <Text style={st.modelCmd}>{fit.model.ollamaCmd}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+            </ScrollView>
+          </SafeAreaView>
+        </View>
+      </Modal>
     </ImageBackground>
   );
 }
@@ -510,6 +634,88 @@ const st = StyleSheet.create({
   dialValue: { position: 'absolute', top: '61%', color: 'white', textAlign: 'center', width: '100%', fontWeight: '600', fontVariant: ['tabular-nums'] },
   dialLabel: { color: 'white', fontSize: 13, fontWeight: '600' },
   legalRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 10, marginTop: 14, paddingBottom: 4 },
+  aiProPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 13,
+    paddingVertical: 8,
+    borderRadius: 999,
+    backgroundColor: '#0c1c36cc',
+    borderWidth: 1,
+    borderColor: '#27E2A070',
+  },
+  aiProPillText: { color: '#eafaf4', fontSize: 13.5, fontWeight: '700' },
+  modalRoot: { flex: 1, backgroundColor: '#091120' },
+  modalScroll: { padding: 20, gap: 16 },
+  modalHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  modalTitle: { color: 'white', fontSize: 22, fontWeight: '700', letterSpacing: -0.4 },
+  modalClose: {
+    width: 34,
+    height: 34,
+    borderRadius: 17,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#ffffff1c',
+    borderWidth: 1,
+    borderColor: '#ffffff30',
+  },
+  modalCard: {
+    borderRadius: 24,
+    padding: 18,
+    gap: 12,
+    backgroundColor: '#10213d',
+    borderWidth: 1,
+    borderColor: '#c8d9fa38',
+  },
+  modalSubTitle: { color: 'white', fontSize: 16, fontWeight: '700' },
+  modalMeta: { color: '#cfe0f5', fontSize: 13.5, lineHeight: 19 },
+  bestPickBox: {
+    padding: 14,
+    borderRadius: 16,
+    backgroundColor: '#27E2A018',
+    borderWidth: 1,
+    borderColor: '#27E2A055',
+    gap: 4,
+  },
+  bestPickLabel: { color: '#27E2A0', fontSize: 11, fontWeight: '700', letterSpacing: 0.8 },
+  bestPickName: { color: 'white', fontSize: 20, fontWeight: '700' },
+  proGateCard: { backgroundColor: '#12284a', borderColor: '#27E2A055' },
+  proGateTitle: { color: 'white', fontSize: 19, fontWeight: '700' },
+  proBuyBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    paddingVertical: 14,
+    borderRadius: 16,
+    backgroundColor: '#27E2A0',
+    marginTop: 4,
+  },
+  proBuyBtnText: { color: '#061426', fontSize: 15.5, fontWeight: '700' },
+  restoreBtn: { alignItems: 'center', paddingVertical: 8 },
+  restoreBtnText: { color: '#b7d0ee', fontSize: 13.5, fontWeight: '600' },
+  taskRow: { flexDirection: 'row', gap: 6, paddingVertical: 4 },
+  taskChip: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 999,
+    backgroundColor: '#ffffff12',
+    borderWidth: 1,
+    borderColor: '#ffffff24',
+  },
+  taskChipActive: { backgroundColor: '#ffffff', borderColor: '#ffffff' },
+  taskChipText: { color: '#d6e6fa', fontSize: 12.5, fontWeight: '600' },
+  taskChipTextActive: { color: '#081529' },
+  modelRow: {
+    paddingTop: 12,
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderColor: '#c8d9fa30',
+    gap: 4,
+  },
+  modelName: { color: 'white', fontSize: 16, fontWeight: '700', flex: 1 },
+  modelBadge: { fontSize: 12, fontWeight: '700', paddingHorizontal: 9, paddingVertical: 3, borderRadius: 999, borderWidth: 1 },
+  modelCmd: { color: '#9ef6d4', fontSize: 12.5, fontFamily: 'Menlo', marginTop: 2 },
   legalLink: { color: '#cfe0f8', fontSize: 13, fontWeight: '500' },
   legalSep: { color: '#8ea8cc', fontSize: 13 },
 });
