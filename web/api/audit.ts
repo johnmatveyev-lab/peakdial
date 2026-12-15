@@ -194,11 +194,14 @@ export default async function handler(req: IncomingMessage & { body?: unknown; q
   }
 
   let nimPowered = false;
-  const nimKey = process.env.NVIDIA_NIM_API_KEY || process.env.NVIDIA_API_KEY;
+  const nimKey = (process.env.NVIDIA_NIM_API_KEY || process.env.NVIDIA_API_KEY || '').trim();
   if (nimKey) {
     try {
+      const nimCtrl = new AbortController();
+      const nimTimer = setTimeout(() => nimCtrl.abort(), 9000);
       const nimRes = await fetch(`${NIM_BASE}/chat/completions`, {
         method: 'POST',
+        signal: nimCtrl.signal,
         headers: {
           Authorization: `Bearer ${nimKey}`,
           'Content-Type': 'application/json',
@@ -207,22 +210,23 @@ export default async function handler(req: IncomingMessage & { body?: unknown; q
           model: NIM_MODEL,
           temperature: 0.2,
           max_tokens: 750,
-          response_format: { type: 'json_object' },
           messages: [
             {
               role: 'system',
               content:
-                'You are a senior web performance & conversion auditor. Return strict JSON: {"summary":"1-2 sentence executive takeaway","findings":[{"title":"short issue","impact":"High|Medium|Low","category":"Performance|Security|SEO|UX","fix":"concrete 1-sentence fix"}]} with 4-5 prioritized findings based strictly on the provided scan telemetry.',
+                'You are a senior web performance & conversion auditor. Reply with ONLY valid raw JSON (no markdown fences, no prose): {"summary":"1-2 sentence executive takeaway","findings":[{"title":"short issue","impact":"High|Medium|Low","category":"Performance|Security|SEO|UX","fix":"concrete 1-sentence fix"}]} with 4-5 prioritized findings based strictly on the provided scan telemetry.',
             },
             { role: 'user', content: JSON.stringify({ overall, perfScore, seoScore, secScore, uxScore, telemetry }) },
           ],
         }),
       });
+      clearTimeout(nimTimer);
       if (nimRes.ok) {
         const nimData = (await nimRes.json()) as { choices?: { message?: { content?: string } }[] };
-        const raw = nimData.choices?.[0]?.message?.content;
-        if (raw) {
-          const parsed = JSON.parse(raw);
+        const raw = nimData.choices?.[0]?.message?.content || '';
+        const jsonMatch = raw.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          const parsed = JSON.parse(jsonMatch[0]);
           if (typeof parsed.summary === 'string' && parsed.summary.length > 10) aiSummary = parsed.summary;
           if (Array.isArray(parsed.findings) && parsed.findings.length > 0) findings = parsed.findings.slice(0, 6);
           nimPowered = true;

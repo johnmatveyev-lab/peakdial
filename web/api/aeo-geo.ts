@@ -174,22 +174,24 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
   if (questionHeadings < 2) actions.push({ title: 'Add direct Q&A answer blocks (H2/H3)', engine: 'AEO Extractability', impact: 'Medium', detail: 'Lead key sections with explicit buyer questions and concise 40–60 word answers.' });
 
   let nimPowered = false;
-  const nimKey = process.env.NVIDIA_NIM_API_KEY || process.env.NVIDIA_API_KEY;
+  const nimKey = (process.env.NVIDIA_NIM_API_KEY || process.env.NVIDIA_API_KEY || '').trim();
   if (nimKey) {
     try {
+      const nimCtrl = new AbortController();
+      const nimTimer = setTimeout(() => nimCtrl.abort(), 9000);
       const nimRes = await fetch(`${NIM_BASE}/chat/completions`, {
         method: 'POST',
+        signal: nimCtrl.signal,
         headers: { Authorization: `Bearer ${nimKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model: NIM_MODEL,
           temperature: 0.2,
           max_tokens: 750,
-          response_format: { type: 'json_object' },
           messages: [
             {
               role: 'system',
               content:
-                'You are an AEO (Agent Engine Optimization) and GEO (Generative Engine Optimization) specialist. Return strict JSON: {"summary":"1-2 sentence executive verdict","actions":[{"title":"short fix","engine":"ChatGPT|Claude|Perplexity|Gemini|All AI Engines","impact":"High|Medium","detail":"1-sentence concrete action"}]} with 4-5 actions grounded in the scan data.',
+                'You are an AEO (Agent Engine Optimization) and GEO (Generative Engine Optimization) specialist. Reply with ONLY valid raw JSON (no markdown fences, no prose): {"summary":"1-2 sentence executive verdict","actions":[{"title":"short fix","engine":"ChatGPT|Claude|Perplexity|Gemini|All AI Engines","impact":"High|Medium","detail":"1-sentence concrete action"}]} with 4-5 actions grounded in the scan data.',
             },
             {
               role: 'user',
@@ -198,11 +200,13 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
           ],
         }),
       });
+      clearTimeout(nimTimer);
       if (nimRes.ok) {
         const nimData = (await nimRes.json()) as { choices?: { message?: { content?: string } }[] };
-        const raw = nimData.choices?.[0]?.message?.content;
-        if (raw) {
-          const parsed = JSON.parse(raw);
+        const raw = nimData.choices?.[0]?.message?.content || '';
+        const jsonMatch = raw.match(/\{[\s\S]*\}/);
+        if (jsonMatch) {
+          const parsed = JSON.parse(jsonMatch[0]);
           if (typeof parsed.summary === 'string' && parsed.summary.length > 10) summary = parsed.summary;
           if (Array.isArray(parsed.actions) && parsed.actions.length > 0) actions = parsed.actions.slice(0, 5);
           nimPowered = true;
