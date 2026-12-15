@@ -551,7 +551,7 @@ function Dial3DCanvas({progressRef,reducedMotion,activeStop,displayScore}:DialCa
    clockT+=dt;
 
    const targetP=progressRef.current;
-   const damp=reducedMotion?1:1-Math.exp(-dt*7.5);
+   const damp=reducedMotion?1:1-Math.exp(-dt*16);
    curProgress=lerp(curProgress,targetP,damp);
 
    const st=interpolateStops(curProgress);
@@ -559,7 +559,7 @@ function Dial3DCanvas({progressRef,reducedMotion,activeStop,displayScore}:DialCa
 
    // Smooth status color interpolation
    targetColor.set(scoreToColorHex(st.score));
-   curColor.lerp(targetColor,reducedMotion?1:1-Math.exp(-dt*9));
+   curColor.lerp(targetColor,reducedMotion?1:1-Math.exp(-dt*18));
    activeArcMat.color.copy(curColor);
    activeArcMat.emissive.copy(curColor);
    hubOuterMat.color.copy(curColor);
@@ -582,7 +582,7 @@ function Dial3DCanvas({progressRef,reducedMotion,activeStop,displayScore}:DialCa
 
    // Smooth pointer inspection offset
    const ptr=pointerRef.current;
-   const pDamp=reducedMotion?1:1-Math.exp(-dt*6);
+   const pDamp=reducedMotion?1:1-Math.exp(-dt*11);
    ptr.cx=lerp(ptr.cx,reducedMotion?0:ptr.tx,pDamp);
    ptr.cy=lerp(ptr.cy,reducedMotion?0:ptr.ty,pDamp);
 
@@ -730,32 +730,35 @@ export function ScrollDialShowcase(){
     </div>
 
     <div className="dial-story">
+     <div className="section-pill"><i style={{background:ink}}/>Four-tier rating scale</div>
      <h2>Four tiers.<br/>Instant read.</h2>
      <p className="dial-lead">Every reading maps onto the same four-tier scale, so you can tell at a glance whether your Mac has headroom or a bottleneck.</p>
 
-     <div className="tier-track" aria-hidden="true">
-      <div className="tier-track-fill" style={{width:`${Math.max(6,scrollPct*100)}%`}}/>
-     </div>
+     <div className="tier-card pd-glass">
+      <div className="tier-track" aria-hidden="true">
+       <div className="tier-track-fill" style={{width:`${Math.max(8,scrollPct*100)}%`}}/>
+      </div>
 
-     <div className="tier-list" role="tablist" aria-label="Performance score tiers">
-      {TIER_STOPS.map((tier,idx)=>{
-       const active=idx===selectedIndex;
-       return <button
-        key={tier.rating}
-        type="button"
-        role="tab"
-        aria-selected={active}
-        className={'tier-btn'+(active?' active':'')}
-        style={{'--btn-ink':colors[tier.rating]} as CSSProperties}
-        onClick={()=>jumpToTier(idx)}
-       >
-        <div className="tier-head">
-         <span className="tier-name"><i/>{tier.rating}</span>
-         <span className="tier-meta">{tier.workload} · {tier.range}</span>
-        </div>
-        {active&&<p className="tier-detail"><strong>{tier.headline}</strong> {tier.detail}</p>}
-       </button>;
-      })}
+      <div className="tier-list" role="tablist" aria-label="Performance score tiers">
+       {TIER_STOPS.map((tier,idx)=>{
+        const active=idx===selectedIndex;
+        return <button
+         key={tier.rating}
+         type="button"
+         role="tab"
+         aria-selected={active}
+         className={'tier-btn'+(active?' active':'')}
+         style={{'--btn-ink':colors[tier.rating]} as CSSProperties}
+         onClick={()=>jumpToTier(idx)}
+        >
+         <div className="tier-head">
+          <span className="tier-name"><i/>{tier.rating}</span>
+          <span className="tier-meta">{tier.workload} · {tier.range}</span>
+         </div>
+         {active&&<p className="tier-detail"><strong>{tier.headline}</strong> {tier.detail}</p>}
+        </button>;
+       })}
+      </div>
      </div>
     </div>
    </div>

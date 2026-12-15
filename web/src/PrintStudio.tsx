@@ -258,9 +258,68 @@ function BrandSheet(){
  </div>;
 }
 
+/* 3B. IPAD 13" APP STORE CONCEPTS (2064 x 2752 — Apple iPad Pro 13" M4 spec) */
+const IPAD_STORE:Record<string,{headline:string;sub:string;mode:Mode;scenario:number;tick:number;bench?:boolean}>={
+ '01':{
+  headline:'System speed,\nin Liquid Glass.',
+  sub:'Overall 1–100 performance score with live headroom across CPU, RAM, load, and storage.',
+  mode:'score',scenario:0,tick:0
+ },
+ '02':{
+  headline:'Live CPU load\nand peak cores.',
+  sub:'Follow real-time sparklines, busiest core usage, and thermal state at a glance on iPad.',
+  mode:'cpu',scenario:0,tick:2
+ },
+ '03':{
+  headline:'Memory pressure\nmade clear.',
+  sub:'Monitor App, Wired, and Compressed RAM alongside headroom without deciphering tables.',
+  mode:'ram',scenario:0,tick:0
+ },
+ '04':{
+  headline:'Disk speed and\nfree space together.',
+  sub:'See live storage headroom, throughput, and on-demand uncached burst benchmarks in one rail.',
+  mode:'disk',scenario:0,tick:0
+ }
+};
+
+function IPadStoreMockup(){
+ const spec=IPAD_STORE[variant]||IPAD_STORE['01'];
+ return <div className="artboard ipad-store">
+  <img src={altitude} alt="" className="ab-bg iphone-bg"/>
+  <div className="iphone-scrim"/>
+  <div className="ipad-head">
+   <div className="store-brand ipad-brand"><img src={icon} alt=""/><span>Peakdial</span></div>
+   <h1>{spec.headline.split('\n').map((line,i)=><span key={i}>{line}{i===0&&<br/>}</span>)}</h1>
+   <p>{spec.sub}</p>
+   <div className="store-tiers ipad-tiers">
+    {(['Peak','Good','Busy','Slow'] as const).map(t=><span key={t} style={{color:colors[t]}}><i style={{background:colors[t]}}/>{t}</span>)}
+   </div>
+  </div>
+  <div className="ipad-frame-wrap">
+   <div className="ipad-bezel">
+    <div className="ipad-screen">
+     <img src={alpine} alt="" className="ab-bg"/>
+     <div className="ipad-statusbar">
+      <span>9:41 &nbsp; Tue Dec 15</span>
+      <span className="ipad-status-right"><WifiHigh weight="bold"/><BatteryFull weight="fill"/><span>100%</span></span>
+     </div>
+     <div className="ipad-app-top">
+      <div className="ipad-app-brand"><img src={icon} alt=""/><span>Peakdial</span></div>
+      <div className="ipad-source-pill">iPad Pro · Live telemetry</div>
+     </div>
+     <div className="ipad-hud-stage">
+      <HUD start={spec.mode} scenario={spec.scenario} fixedTick={spec.tick} initialTest={spec.bench}/>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>;
+}
+
 function Studio(){
  if(kind==='mac-store')return <MacStoreMockup/>;
  if(kind==='iphone-store')return <IPhoneStoreMockup/>;
+ if(kind==='ipad-store')return <IPadStoreMockup/>;
  if(kind==='brand-sheet')return <BrandSheet/>;
  return <MacUIRef/>;
 }

@@ -81,3 +81,23 @@
 .bs-preview-card{background:linear-gradient(155deg,rgba(14,31,58,.72),rgba(8,18,35,.88)),url('./assets/alpine.webp') center/cover}
 .bs-dock-wrap{width:100%;max-width:860px;margin:auto}
 .bs-dock-wrap .hud-slot{aspect-ratio:auto}
+
+/* iPad Pro 13" App Store Concepts (2064 x 2752) */
+.ipad-store{display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:110px 120px 0;background:#071326}
+.ipad-head{position:relative;z-index:2;text-align:center;display:flex;flex-direction:column;align-items:center;gap:28px;max-width:1620px}
+.ipad-brand{font-size:52px;gap:20px}
+.ipad-brand img{width:88px;height:88px;border-radius:22px}
+.ipad-head h1{font-size:126px;line-height:1.01;font-weight:740;letter-spacing:-.032em;text-shadow:0 8px 30px rgba(3,10,24,.55)}
+.ipad-head p{font-size:42px;line-height:1.42;color:#dfecff;max-width:30em;text-shadow:0 4px 18px rgba(3,10,24,.45)}
+.ipad-tiers{margin-top:8px;gap:22px}
+.ipad-tiers span{font-size:28px;padding:13px 26px}
+.ipad-frame-wrap{position:relative;z-index:2;width:1680px;margin-top:52px;transform:translateY(28px)}
+.ipad-bezel{border-radius:78px 78px 0 0;padding:30px 30px 0;background:linear-gradient(155deg,#768ba8 0%,#263348 28%,#121b2a 72%,#526888 100%);box-shadow:0 -22px 90px rgba(105,165,255,.18),0 40px 96px rgba(0,4,14,.88),inset 0 2px 3px rgba(235,245,255,.68)}
+.ipad-screen{position:relative;border-radius:52px 52px 0 0;overflow:hidden;min-height:1690px;padding:42px 72px 80px;display:flex;flex-direction:column;justify-content:space-between;background:#091529}
+.ipad-statusbar{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;font-size:28px;font-weight:620;letter-spacing:-.01em;color:#f5f9ff}
+.ipad-status-right{display:flex;align-items:center;gap:14px}
+.ipad-app-top{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;margin-top:34px}
+.ipad-app-brand{display:flex;align-items:center;gap:18px;font-size:46px;font-weight:700;letter-spacing:-.03em}
+.ipad-app-brand img{width:68px;height:68px;border-radius:17px;box-shadow:0 8px 22px rgba(2,8,20,.5)}
+.ipad-source-pill{padding:14px 26px;border-radius:999px;background:rgba(10,23,43,.72);box-shadow:inset 0 1px 0 rgba(235,246,255,.34),inset 0 0 0 1px rgba(198,220,252,.24);font-size:26px;font-weight:580;color:#e8f2ff}
+.ipad-hud-stage{position:relative;z-index:2;width:100%;max-width:1180px;margin:auto;padding-top:34px;filter:drop-shadow(0 30px 64px rgba(2,8,20,.52))}

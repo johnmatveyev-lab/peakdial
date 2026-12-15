@@ -8,7 +8,7 @@
     "userInterfaceStyle": "dark",
     "icon": "./assets/icon.png",
     "ios": {
-      "supportsTablet": false,
+      "supportsTablet": true,
       "bundleIdentifier": "com.johnmathews.peakdial",
       "infoPlist": {
         "CADisableMinimumFrameDurationOnPhone": true,

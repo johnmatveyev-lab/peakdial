@@ -205,7 +205,8 @@ function Preview() {
   const [ring, setRing] = useState<Record<Mode, number[]> | null>(null);
 
   const { width, fontScale } = useWindowDimensions();
-  const size = Math.min(88, (width - 78) / 4);
+  const isTablet = width >= 700;
+  const size = isTablet ? Math.min(116, (width - 140) / 4) : Math.min(88, (width - 78) / 4);
 
   const state: Reading =
     source === 'live' && liveSnap ? readingFromLive(liveSnap, liveBurst) : sample(typeof source === 'number' ? source : 0, tick, simBurst);
@@ -436,6 +437,19 @@ function Preview() {
               ))}
             </View>
           </Material>
+          <View style={st.legalRow}>
+            <Pressable onPress={() => Linking.openURL('https://peakdial.vercel.app/privacy.html')} accessibilityRole="link">
+              <Text style={st.legalLink}>Privacy</Text>
+            </Pressable>
+            <Text style={st.legalSep}>·</Text>
+            <Pressable onPress={() => Linking.openURL('https://peakdial.vercel.app/terms.html')} accessibilityRole="link">
+              <Text style={st.legalLink}>Terms</Text>
+            </Pressable>
+            <Text style={st.legalSep}>·</Text>
+            <Pressable onPress={() => Linking.openURL('https://peakdial.vercel.app/support.html')} accessibilityRole="link">
+              <Text style={st.legalLink}>Support</Text>
+            </Pressable>
+          </View>
         </ScrollView>
       </SafeAreaView>
     </ImageBackground>
@@ -492,4 +506,7 @@ const st = StyleSheet.create({
   strip: { flexDirection: 'row', justifyContent: 'space-between', padding: 13, backgroundColor: '#06132b63' },
   dialValue: { position: 'absolute', top: '61%', color: 'white', textAlign: 'center', width: '100%', fontWeight: '600', fontVariant: ['tabular-nums'] },
   dialLabel: { color: 'white', fontSize: 13, fontWeight: '600' },
+  legalRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 10, marginTop: 14, paddingBottom: 4 },
+  legalLink: { color: '#cfe0f8', fontSize: 13, fontWeight: '500' },
+  legalSep: { color: '#8ea8cc', fontSize: 13 },
 });

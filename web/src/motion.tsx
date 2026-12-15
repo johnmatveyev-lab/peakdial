@@ -69,7 +69,7 @@ export function useHeroScrollDepth(ref:React.RefObject<HTMLElement|null>){
   const update=()=>{
    raf=0;
    const h=Math.max(1,el.offsetHeight);
-   const ratio=Math.min(1,Math.max(0,window.scrollY/h));
+   const ratio=Math.min(1,Math.max(0,window.scrollY/(h*0.58)));
    el.style.setProperty('--hero-progress',ratio.toFixed(4));
   };
   const onScroll=()=>{if(!raf)raf=requestAnimationFrame(update)};
@@ -103,7 +103,7 @@ export function useReveal(ref:React.RefObject<HTMLElement|null>){
     el.dataset.revealed='true';
     io.disconnect();
    }
-  },{threshold:0.12,rootMargin:'0px 0px -40px 0px'});
+  },{threshold:0.06,rootMargin:'0px 0px -15px 0px'});
   io.observe(el);
   return ()=>io.disconnect();
  },[ref]);

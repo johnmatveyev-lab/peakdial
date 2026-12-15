@@ -73,10 +73,10 @@ class PeakdialTelemetry: NSObject {
 
     for c in 0..<coreCount {
       let base = c * stateCount
-      let dUser = Double(max(0, current[base + Int(CPU_STATE_USER)] - previous[base + Int(CPU_STATE_USER)]))
-      let dNice = Double(max(0, current[base + Int(CPU_STATE_NICE)] - previous[base + Int(CPU_STATE_NICE)]))
-      let dSys = Double(max(0, current[base + Int(CPU_STATE_SYSTEM)] - previous[base + Int(CPU_STATE_SYSTEM)]))
-      let dIdle = Double(max(0, current[base + Int(CPU_STATE_IDLE)] - previous[base + Int(CPU_STATE_IDLE)]))
+      let dUser = Double(UInt32(bitPattern: current[base + Int(CPU_STATE_USER)]) &- UInt32(bitPattern: previous[base + Int(CPU_STATE_USER)]))
+      let dNice = Double(UInt32(bitPattern: current[base + Int(CPU_STATE_NICE)]) &- UInt32(bitPattern: previous[base + Int(CPU_STATE_NICE)]))
+      let dSys = Double(UInt32(bitPattern: current[base + Int(CPU_STATE_SYSTEM)]) &- UInt32(bitPattern: previous[base + Int(CPU_STATE_SYSTEM)]))
+      let dIdle = Double(UInt32(bitPattern: current[base + Int(CPU_STATE_IDLE)]) &- UInt32(bitPattern: previous[base + Int(CPU_STATE_IDLE)]))
       let dTotal = dUser + dNice + dSys + dIdle
       totalUser += dUser + dNice
       totalSys += dSys
@@ -102,7 +102,9 @@ class PeakdialTelemetry: NSObject {
   private func computeMemory() -> (usedGB: Double, totalGB: Double, activeGB: Double, wiredGB: Double, compressedGB: Double) {
     let totalBytes = Double(ProcessInfo.processInfo.physicalMemory)
     let totalGB = max(1.0, totalBytes / 1_073_741_824.0)
-    let pageSize = Double(sysconf(_SC_PAGESIZE))
+    var vmPageSize: vm_size_t = 0
+    host_page_size(mach_host_self(), &vmPageSize)
+    let pageSize = Double(vmPageSize > 0 ? UInt64(vmPageSize) : UInt64(sysconf(_SC_PAGESIZE)))
 
     var size = mach_msg_type_number_t(MemoryLayout<vm_statistics64_data_t>.stride / MemoryLayout<integer_t>.stride)
     var vmStat = vm_statistics64_data_t()
@@ -116,7 +118,10 @@ class PeakdialTelemetry: NSObject {
       return (totalGB * 0.45, totalGB, totalGB * 0.25, totalGB * 0.12, totalGB * 0.08)
     }
 
-    let activeGB = Double(vmStat.active_count) * pageSize / 1_073_741_824.0
+    let internalPages = UInt64(vmStat.internal_page_count)
+    let purgeablePages = UInt64(vmStat.purgeable_count)
+    let appPages = internalPages > purgeablePages ? (internalPages - purgeablePages) : 0
+    let activeGB = Double(appPages) * pageSize / 1_073_741_824.0
     let wiredGB = Double(vmStat.wire_count) * pageSize / 1_073_741_824.0
     let compressedGB = Double(vmStat.compressor_page_count) * pageSize / 1_073_741_824.0
     let rawUsed = activeGB + wiredGB + compressedGB

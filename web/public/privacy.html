@@ -3,30 +3,46 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#091120" />
   <title>Peakdial — Privacy Policy</title>
+  <link rel="icon" type="image/png" href="/icon.png" />
   <style>
     :root{color-scheme:dark}
-    body{margin:0;background:#091120;color:#f8faff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;line-height:1.6;padding:48px 20px}
-    main{max-width:720px;margin:0 auto;background:rgba(16,32,58,.72);border:1px solid rgba(206,223,255,.28);border-radius:20px;padding:34px}
-    h1{margin:0 0 8px;font-size:32px;letter-spacing:-.02em}
-    h2{margin:24px 0 8px;font-size:18px;color:#27e2a0}
-    p,li{color:#d1dced;font-size:15px}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse 65% 48% at 22% 14%,rgba(39,226,160,.11),transparent 66%),radial-gradient(ellipse 60% 45% at 84% 82%,rgba(48,108,204,.18),transparent 66%),#091120;color:#f8faff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;line-height:1.65;padding:44px 20px 64px;-webkit-font-smoothing:antialiased}
+    main{max-width:760px;margin:0 auto;background:linear-gradient(180deg,rgba(16,32,58,.74),rgba(9,20,38,.82));backdrop-filter:blur(28px) saturate(1.28);-webkit-backdrop-filter:blur(28px) saturate(1.28);box-shadow:0 26px 64px -22px rgba(2,7,18,.82),inset 0 1px 0 rgba(242,249,255,.35),inset 0 0 0 1px rgba(198,220,252,.2);border-radius:28px;padding:38px}
+    nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid rgba(198,220,252,.16)}
+    .brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:#f8faff;letter-spacing:-.02em}
+    .brand img{width:30px;height:30px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+    .links{display:flex;gap:16px;font-size:14.5px;font-weight:500}
+    h1{margin:0 0 6px;font-size:34px;letter-spacing:-.03em;line-height:1.1}
+    .meta{color:#9eb5d5;font-size:14px;margin:0 0 22px}
+    h2{margin:26px 0 8px;font-size:18px;color:#27e2a0;letter-spacing:-.015em}
+    p,li{color:#d1dced;font-size:15.5px}
     a{color:#27e2a0;text-decoration:none}
+    a:hover{text-decoration:underline}
   </style>
 </head>
 <body>
   <main>
-    <p><a href="/">← Back to Peakdial</a></p>
+    <nav>
+      <a class="brand" href="/"><img src="/icon.png" alt="" />Peakdial</a>
+      <div class="links">
+        <a href="/">Overview</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/support.html">Support</a>
+      </div>
+    </nav>
     <h1>Peakdial Privacy Policy</h1>
-    <p>Effective December 15, 2026</p>
+    <p class="meta">Effective December 15, 2026</p>
     <h2>Zero Data Collection</h2>
     <p>Peakdial operates 100% locally on your Mac, iPhone, or iPad. We do not collect, transmit, store, sell, or share personal information, usage telemetry, analytics, crash profiles, or device identifiers.</p>
     <h2>On-Device System Telemetry</h2>
     <p>All CPU, memory, thermal, storage capacity, and I/O readings are sampled directly via Apple system APIs inside the App Sandbox solely for real-time display on your screen. Burst benchmark scratch files are created briefly in your app sandbox temporary directory and removed immediately when the test completes.</p>
     <h2>Third-Party SDKs</h2>
     <p>Peakdial contains no advertising networks, analytics trackers, or third-party telemetry SDKs.</p>
-    <h2>Contact</h2>
-    <p>Questions about privacy? Visit our <a href="/support.html">Support page</a> or contact John Mathews at <a href="mailto:jmat2019@icloud.com">jmat2019@icloud.com</a>.</p>
+    <h2>Terms &amp; Contact</h2>
+    <p>See our <a href="/terms.html">Terms &amp; Conditions</a> or <a href="/support.html">Support page</a>, or contact John Mathews at <a href="mailto:jmat2019@icloud.com">jmat2019@icloud.com</a>.</p>
   </main>
 </body>
 </html>

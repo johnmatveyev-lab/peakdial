@@ -101,6 +101,7 @@ struct TelemetrySnapshot {
     var memAvailGB: Double = 0
     var memCompressedGB: Double = 0
     var memUsedPct: Double = 0
+    var swapUsedMB: Double = 0
     var pageins: UInt64 = 0
     var swapouts: UInt64 = 0
     var diskThroughputMBs: Double = 0
@@ -163,8 +164,8 @@ struct TelemetrySnapshot {
 
 final class SystemMonitor {
     private var prevCPU: (user: UInt64, sys: UInt64, idle: UInt64)?
-    private var prevPerCoreCPU: [(user: UInt64, sys: UInt64, idle: UInt64)] = []
-    private var prevDiskStats: (bytes: UInt64, ops: UInt64, time: CFAbsoluteTime)?
+    private var prevPerCoreCPU: [(user: UInt32, sys: UInt32, idle: UInt32)] = []
+    private var prevDiskStats: (bytes: UInt64, ops: UInt64, ns: UInt64)?
     private let ioQueue = DispatchQueue(label: "com.johnmathews.peakdial.io", qos: .utility)
     private let stateLock = NSLock()
 
@@ -178,6 +179,11 @@ final class SystemMonitor {
         sysctlbyname("hw.model", &buf, &size, nil, 0)
         return String(cString: buf)
     }()
+
+    init() {
+        // Seed initial CPU tick & IOKit disk baselines so the very first UI frame has accurate deltas
+        _ = sampleFast()
+    }
 
     func sampleFast() -> TelemetrySnapshot {
         var snap = TelemetrySnapshot()
@@ -201,55 +207,51 @@ final class SystemMonitor {
                     vm_size_t(Int(numCpuInfo) * MemoryLayout<integer_t>.stride)
                 )
             }
-            var u: UInt64 = 0
-            var s: UInt64 = 0
-            var i: UInt64 = 0
-            var curCores: [(user: UInt64, sys: UInt64, idle: UInt64)] = []
+            var duTotal: UInt64 = 0
+            var dsTotal: UInt64 = 0
+            var diTotal: UInt64 = 0
+            var curCores: [(user: UInt32, sys: UInt32, idle: UInt32)] = []
             curCores.reserveCapacity(Int(numCPUsU))
             let stride = Int(CPU_STATE_MAX)
             var bestCoreIdx = 1
-            var bestCorePct = 0.0
+            var bestCorePct = -1.0
 
             for cpu in 0..<Int(numCPUsU) {
                 let base = cpu * stride
-                let cu = UInt64(UInt32(bitPattern: info[base + Int(CPU_STATE_USER)]))
-                    &+ UInt64(UInt32(bitPattern: info[base + Int(CPU_STATE_NICE)]))
-                let cs = UInt64(UInt32(bitPattern: info[base + Int(CPU_STATE_SYSTEM)]))
-                let ci = UInt64(UInt32(bitPattern: info[base + Int(CPU_STATE_IDLE)]))
-                u &+= cu
-                s &+= cs
-                i &+= ci
+                let cu = UInt32(bitPattern: info[base + Int(CPU_STATE_USER)])
+                    &+ UInt32(bitPattern: info[base + Int(CPU_STATE_NICE)])
+                let cs = UInt32(bitPattern: info[base + Int(CPU_STATE_SYSTEM)])
+                let ci = UInt32(bitPattern: info[base + Int(CPU_STATE_IDLE)])
                 curCores.append((cu, cs, ci))
 
                 if cpu < prevPerCoreCPU.count {
                     let prevC = prevPerCoreCPU[cpu]
-                    let dcu = cu >= prevC.user ? cu - prevC.user : 0
-                    let dcs = cs >= prevC.sys ? cs - prevC.sys : 0
-                    let dci = ci >= prevC.idle ? ci - prevC.idle : 0
+                    let dcu = UInt64(cu &- prevC.user)
+                    let dcs = UInt64(cs &- prevC.sys)
+                    let dci = UInt64(ci &- prevC.idle)
+                    duTotal &+= dcu
+                    dsTotal &+= dcs
+                    diTotal &+= dci
                     let ctot = max(1, dcu + dcs + dci)
                     let pct = min(100.0, (Double(dcu + dcs) / Double(ctot)) * 100.0)
-                    if pct >= bestCorePct {
+                    if pct > bestCorePct {
                         bestCorePct = pct
                         bestCoreIdx = cpu + 1
                     }
                 }
             }
-            if let prev = prevCPU {
-                let du = u >= prev.user ? u - prev.user : 0
-                let ds = s >= prev.sys ? s - prev.sys : 0
-                let di = i >= prev.idle ? i - prev.idle : 0
-                let tot = max(1, du + ds + di)
-                snap.cpuUserPct = (Double(du) / Double(tot)) * 100.0
-                snap.cpuSysPct = (Double(ds) / Double(tot)) * 100.0
+            if !prevPerCoreCPU.isEmpty {
+                let tot = max(1, duTotal + dsTotal + diTotal)
+                snap.cpuUserPct = (Double(duTotal) / Double(tot)) * 100.0
+                snap.cpuSysPct = (Double(dsTotal) / Double(tot)) * 100.0
                 snap.cpuTotalPct = min(100.0, snap.cpuUserPct + snap.cpuSysPct)
                 snap.peakCoreIndex = bestCoreIdx
-                snap.peakCorePct = bestCorePct
+                snap.peakCorePct = max(0.0, bestCorePct)
             }
-            prevCPU = (u, s, i)
             prevPerCoreCPU = curCores
         }
 
-        // 2. RAM via Mach host_statistics64
+        // 2. RAM via Mach host_statistics64 (exact macOS Activity Monitor formula: App + Wired + Compressed)
         var vmStats = vm_statistics64_data_t()
         var count = mach_msg_type_number_t(
             MemoryLayout<vm_statistics64_data_t>.stride / MemoryLayout<integer_t>.stride
@@ -260,23 +262,35 @@ final class SystemMonitor {
             }
         }
         if vmResult == KERN_SUCCESS {
-            let pageSize = UInt64(getpagesize())
-            let active = UInt64(vmStats.active_count) * pageSize
+            var vmPageSize: vm_size_t = 0
+            host_page_size(mach_host_self(), &vmPageSize)
+            let pageSize: UInt64 = vmPageSize > 0 ? UInt64(vmPageSize) : UInt64(getpagesize())
+            let internalPages = UInt64(vmStats.internal_page_count)
+            let purgeablePages = UInt64(vmStats.purgeable_count)
+            let appPages = internalPages > purgeablePages ? (internalPages - purgeablePages) : 0
+            let appMem = appPages * pageSize
             let wired = UInt64(vmStats.wire_count) * pageSize
             let compressed = UInt64(vmStats.compressor_page_count) * pageSize
-            let used = active + wired + compressed
             let total = ProcessInfo.processInfo.physicalMemory
+            let used = min(total, appMem + wired + compressed)
             let avail = total > used ? total - used : 0
             let gb = 1_073_741_824.0
             snap.memTotalGB = Double(total) / gb
             snap.memUsedGB = Double(used) / gb
-            snap.memActiveGB = Double(active) / gb
+            snap.memActiveGB = Double(appMem) / gb
             snap.memWiredGB = Double(wired) / gb
             snap.memAvailGB = Double(avail) / gb
             snap.memCompressedGB = Double(compressed) / gb
             snap.memUsedPct = (Double(used) / Double(max(1, total))) * 100.0
             snap.pageins = UInt64(vmStats.pageins)
             snap.swapouts = UInt64(vmStats.swapouts)
+        }
+
+        // Real current swap usage via sysctl vm.swapusage
+        var swapUsage = xsw_usage()
+        var swapLen = MemoryLayout<xsw_usage>.size
+        if sysctlbyname("vm.swapusage", &swapUsage, &swapLen, nil, 0) == 0 {
+            snap.swapUsedMB = Double(swapUsage.xsu_used) / 1_048_576.0
         }
 
         // 3. Load average & uptime
@@ -288,13 +302,28 @@ final class SystemMonitor {
         }
         snap.uptimeHours = ProcessInfo.processInfo.systemUptime / 3600.0
 
-        // 4. Boot SSD capacity (sandbox-safe Data volume via statfs)
-        var st = statfs()
-        if statfs(NSHomeDirectory(), &st) == 0 || statfs("/System/Volumes/Data", &st) == 0 || statfs("/", &st) == 0 {
-            let blockSize = Double(st.f_bsize)
-            let gb = 1_073_741_824.0
-            snap.diskTotalGB = (Double(st.f_blocks) * blockSize) / gb
-            snap.diskFreeGB = (Double(st.f_bavail) * blockSize) / gb
+        // 4. Boot SSD capacity matching macOS Finder & System Settings (decimal GB + APFS purgeable headroom)
+        let homeURL = URL(fileURLWithPath: NSHomeDirectory())
+        if let vals = try? homeURL.resourceValues(forKeys: [
+            .volumeTotalCapacityKey,
+            .volumeAvailableCapacityForImportantUsageKey,
+            .volumeAvailableCapacityKey
+        ]), let totalCap = vals.volumeTotalCapacity, totalCap > 0 {
+            let decGB = 1_000_000_000.0
+            snap.diskTotalGB = Double(totalCap) / decGB
+            if let importantAvail = vals.volumeAvailableCapacityForImportantUsage, importantAvail >= 0 {
+                snap.diskFreeGB = Double(importantAvail) / decGB
+            } else if let availCap = vals.volumeAvailableCapacity, availCap >= 0 {
+                snap.diskFreeGB = Double(availCap) / decGB
+            }
+        } else {
+            var st = statfs()
+            if statfs(NSHomeDirectory(), &st) == 0 || statfs("/System/Volumes/Data", &st) == 0 || statfs("/", &st) == 0 {
+                let blockSize = Double(st.f_bsize)
+                let decGB = 1_000_000_000.0
+                snap.diskTotalGB = (Double(st.f_blocks) * blockSize) / decGB
+                snap.diskFreeGB = (Double(st.f_bavail) * blockSize) / decGB
+            }
         }
 
         // 5. Thermal sensor, power mode & hardware model
@@ -358,13 +387,13 @@ final class SystemMonitor {
             entry = IOIteratorNext(iterator)
         }
 
-        let now = CFAbsoluteTimeGetCurrent()
-        defer { prevDiskStats = (totalBytes, totalOps, now) }
+        let nowNs = DispatchTime.now().uptimeNanoseconds
+        defer { prevDiskStats = (totalBytes, totalOps, nowNs) }
         guard let prev = prevDiskStats else { return (0, 0) }
-        let dt = max(0.05, now - prev.time)
+        let dt = max(0.05, Double(nowNs &- prev.ns) / 1_000_000_000.0)
         let dBytes = totalBytes >= prev.bytes ? (totalBytes - prev.bytes) : 0
         let dOps = totalOps >= prev.ops ? (totalOps - prev.ops) : 0
-        let mbPerSec = (Double(dBytes) / dt) / 1_048_576.0
+        let mbPerSec = (Double(dBytes) / dt) / 1_000_000.0
         let iops = Int((Double(dOps) / dt).rounded())
         return (mbPerSec, iops)
     }
@@ -459,58 +488,71 @@ final class SystemMonitor {
                 DispatchQueue.main.async(execute: completion)
             }
 
-            // CPU single-core numeric loop
-            let c0 = CFAbsoluteTimeGetCurrent()
+            // CPU single-core numeric loop (monotonic clock)
+            let c0 = DispatchTime.now().uptimeNanoseconds
             var acc = 0.0
             for i in 1..<25_000_000 {
                 acc += sqrt(Double(i)) * 0.0001
             }
-            let cDt = max(0.001, CFAbsoluteTimeGetCurrent() - c0)
+            let cDt = max(0.001, Double(DispatchTime.now().uptimeNanoseconds &- c0) / 1_000_000_000.0)
             let cpuMOps = 25.0 / cDt + (acc > 0 ? 0.0 : 0.0)
 
-            // Memory copy bandwidth (4 x 64 MB)
+            // Memory copy bandwidth (4 x 64 MB, monotonic clock)
             let memBytes = 64 * 1024 * 1024
             let srcBuf = UnsafeMutableRawPointer.allocate(byteCount: memBytes, alignment: 64)
             let dstBuf = UnsafeMutableRawPointer.allocate(byteCount: memBytes, alignment: 64)
             memset(srcBuf, 0x3C, memBytes)
-            let m0 = CFAbsoluteTimeGetCurrent()
+            let m0 = DispatchTime.now().uptimeNanoseconds
             for _ in 0..<4 {
                 memcpy(dstBuf, srcBuf, memBytes)
             }
-            let mDt = max(0.001, CFAbsoluteTimeGetCurrent() - m0)
-            let memGBs = ((4.0 * 64.0) / 1024.0) / mDt
+            let mDt = max(0.001, Double(DispatchTime.now().uptimeNanoseconds &- m0) / 1_000_000_000.0)
+            let memGBs = ((4.0 * Double(memBytes)) / 1_000_000_000.0) / mDt
             srcBuf.deallocate()
             dstBuf.deallocate()
 
-            // 128 MB fsync write + read burst in temp dir
+            // 128 MB uncached (F_NOCACHE) SSD write + read burst in temp dir
             let tmpPath = (NSTemporaryDirectory() as NSString).appendingPathComponent("peakdial_burst_\(getpid()).bin")
+            defer { try? FileManager.default.removeItem(atPath: tmpPath) }
             let chunkSize = 16 * 1024 * 1024
-            let chunk = Data(repeating: 0x5A, count: chunkSize)
+            let chunks = 8
+            var chunk = [UInt8](repeating: 0x5A, count: chunkSize)
+            let totalMB = Double(chunkSize * chunks) / 1_000_000.0
             var writeMBs = 0
             var readMBs = 0
 
-            let w0 = CFAbsoluteTimeGetCurrent()
-            if FileManager.default.createFile(atPath: tmpPath, contents: nil),
-               let handle = FileHandle(forWritingAtPath: tmpPath) {
-                for _ in 0..<8 {
-                    handle.write(chunk)
+            let wFd = Darwin.open(tmpPath, O_CREAT | O_WRONLY | O_TRUNC, 0o600)
+            if wFd >= 0 {
+                _ = fcntl(wFd, F_NOCACHE, 1)
+                let w0 = DispatchTime.now().uptimeNanoseconds
+                chunk.withUnsafeBytes { raw in
+                    if let base = raw.baseAddress {
+                        for _ in 0..<chunks {
+                            _ = Darwin.write(wFd, base, chunkSize)
+                        }
+                    }
                 }
-                try? handle.synchronize()
-                try? handle.close()
-                let wDt = max(0.001, CFAbsoluteTimeGetCurrent() - w0)
-                writeMBs = Int((128.0 / wDt).rounded())
+                fsync(wFd)
+                let wDt = max(0.001, Double(DispatchTime.now().uptimeNanoseconds &- w0) / 1_000_000_000.0)
+                Darwin.close(wFd)
+                writeMBs = Int((totalMB / wDt).rounded())
             }
 
-            let r0 = CFAbsoluteTimeGetCurrent()
-            if let rHandle = FileHandle(forReadingAtPath: tmpPath) {
-                for _ in 0..<8 {
-                    _ = rHandle.readData(ofLength: chunkSize)
+            let rFd = Darwin.open(tmpPath, O_RDONLY)
+            if rFd >= 0 {
+                _ = fcntl(rFd, F_NOCACHE, 1)
+                let r0 = DispatchTime.now().uptimeNanoseconds
+                chunk.withUnsafeMutableBytes { raw in
+                    if let base = raw.baseAddress {
+                        for _ in 0..<chunks {
+                            _ = Darwin.read(rFd, base, chunkSize)
+                        }
+                    }
                 }
-                try? rHandle.close()
-                let rDt = max(0.001, CFAbsoluteTimeGetCurrent() - r0)
-                readMBs = Int((128.0 / rDt).rounded())
+                let rDt = max(0.001, Double(DispatchTime.now().uptimeNanoseconds &- r0) / 1_000_000_000.0)
+                Darwin.close(rFd)
+                readMBs = Int((totalMB / rDt).rounded())
             }
-            try? FileManager.default.removeItem(atPath: tmpPath)
 
             let fmt = DateFormatter()
             fmt.dateFormat = "HH:mm:ss"
@@ -1378,12 +1420,14 @@ final class SpeedometerView: NSView {
                 ("Thermal state", snapshot.thermalLabel, String(format: "Uptime %.1f hr", snapshot.uptimeHours))
             ]
         case .ram:
-            let swpStr = intFormatter.string(from: NSNumber(value: snapshot.swapouts)) ?? "\(snapshot.swapouts)"
+            let swapStr = snapshot.swapUsedMB >= 1024.0
+                ? String(format: "%.2f GB swap", snapshot.swapUsedMB / 1024.0)
+                : String(format: "%.0f MB swap", snapshot.swapUsedMB)
             let pgStr = intFormatter.string(from: NSNumber(value: snapshot.pageins)) ?? "\(snapshot.pageins)"
             items = [
-                ("Active / Wired", String(format: "%.1f / %.1f GB", snapshot.memActiveGB, snapshot.memWiredGB), String(format: "%.0f GB installed", snapshot.memTotalGB)),
+                ("App / Wired", String(format: "%.1f / %.1f GB", snapshot.memActiveGB, snapshot.memWiredGB), String(format: "%.0f GB installed", snapshot.memTotalGB)),
                 ("Available", String(format: "%.1f GB", snapshot.memAvailGB), String(format: "%.1f GB compressed", snapshot.memCompressedGB)),
-                ("Swap / Paging", "\(swpStr) swaps", "\(pgStr) page-ins"),
+                ("Swap / Paging", swapStr, "\(pgStr) page-ins"),
                 ("Memory pressure", String(format: "%.1f%% used", snapshot.memUsedPct), "RAM score \(Int(snapshot.ramScore.rounded())) / 100")
             ]
         case .disk:
@@ -1972,6 +2016,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         menu.addItem(resetPosItem)
 
         menu.addItem(.separator())
+        let legalSubmenu = NSMenu()
+        let privItem = NSMenuItem(title: "Privacy Policy", action: #selector(openPrivacyURL), keyEquivalent: "")
+        privItem.target = self
+        legalSubmenu.addItem(privItem)
+        let termsItem = NSMenuItem(title: "Terms & Conditions", action: #selector(openTermsURL), keyEquivalent: "")
+        termsItem.target = self
+        legalSubmenu.addItem(termsItem)
+        let supItem = NSMenuItem(title: "Support & Help", action: #selector(openSupportURL), keyEquivalent: "")
+        supItem.target = self
+        legalSubmenu.addItem(supItem)
+        let legalParent = NSMenuItem(title: "Help & Legal", action: nil, keyEquivalent: "")
+        legalParent.submenu = legalSubmenu
+        menu.addItem(legalParent)
+
+        menu.addItem(.separator())
         let hideItem = NSMenuItem(
             title: panel.isVisible ? "Hide Dock HUD" : "Show Dock HUD",
             action: #selector(toggleWidgetVisibility),
@@ -2036,10 +2095,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         menu.addItem(testItem)
 
         menu.addItem(.separator())
+        let privMenuItem = NSMenuItem(title: "Privacy Policy", action: #selector(openPrivacyURL), keyEquivalent: "")
+        privMenuItem.target = self
+        menu.addItem(privMenuItem)
+        let termsMenuItem = NSMenuItem(title: "Terms & Conditions", action: #selector(openTermsURL), keyEquivalent: "")
+        termsMenuItem.target = self
+        menu.addItem(termsMenuItem)
+        let supportMenuItem = NSMenuItem(title: "Support & Website", action: #selector(openSupportURL), keyEquivalent: "")
+        supportMenuItem.target = self
+        menu.addItem(supportMenuItem)
+
+        menu.addItem(.separator())
         let quitItem = NSMenuItem(title: "Quit Peakdial", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         menu.addItem(quitItem)
 
         statusItem.menu = menu
+    }
+
+    @objc private func openPrivacyURL() {
+        if let url = URL(string: "https://peakdial.vercel.app/privacy.html") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    @objc private func openTermsURL() {
+        if let url = URL(string: "https://peakdial.vercel.app/terms.html") {
+            NSWorkspace.shared.open(url)
+        }
+    }
+
+    @objc private func openSupportURL() {
+        if let url = URL(string: "https://peakdial.vercel.app/support.html") {
+            NSWorkspace.shared.open(url)
+        }
     }
 
     // MARK: - Slide-up / Slide-down Drawer Animation

@@ -3,31 +3,48 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#091120" />
   <title>Peakdial — Support</title>
+  <link rel="icon" type="image/png" href="/icon.png" />
   <style>
     :root{color-scheme:dark}
-    body{margin:0;background:#091120;color:#f8faff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;line-height:1.6;padding:48px 20px}
-    main{max-width:720px;margin:0 auto;background:rgba(16,32,58,.72);border:1px solid rgba(206,223,255,.28);border-radius:20px;padding:34px}
-    h1{margin:0 0 8px;font-size:32px;letter-spacing:-.02em}
-    h2{margin:24px 0 8px;font-size:18px;color:#27e2a0}
-    p,li{color:#d1dced;font-size:15px}
+    body{margin:0;min-height:100vh;background:radial-gradient(ellipse 65% 48% at 22% 14%,rgba(39,226,160,.11),transparent 66%),radial-gradient(ellipse 60% 45% at 84% 82%,rgba(48,108,204,.18),transparent 66%),#091120;color:#f8faff;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",system-ui,sans-serif;line-height:1.65;padding:44px 20px 64px;-webkit-font-smoothing:antialiased}
+    main{max-width:760px;margin:0 auto;background:linear-gradient(180deg,rgba(16,32,58,.74),rgba(9,20,38,.82));backdrop-filter:blur(28px) saturate(1.28);-webkit-backdrop-filter:blur(28px) saturate(1.28);box-shadow:0 26px 64px -22px rgba(2,7,18,.82),inset 0 1px 0 rgba(242,249,255,.35),inset 0 0 0 1px rgba(198,220,252,.2);border-radius:28px;padding:38px}
+    nav{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:24px;padding-bottom:18px;border-bottom:1px solid rgba(198,220,252,.16)}
+    .brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:#f8faff;letter-spacing:-.02em}
+    .brand img{width:30px;height:30px;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.4)}
+    .links{display:flex;gap:16px;font-size:14.5px;font-weight:500}
+    h1{margin:0 0 6px;font-size:34px;letter-spacing:-.03em;line-height:1.1}
+    .meta{color:#9eb5d5;font-size:14px;margin:0 0 22px}
+    h2{margin:26px 0 8px;font-size:18px;color:#27e2a0;letter-spacing:-.015em}
+    p,li{color:#d1dced;font-size:15.5px}
+    li{margin-bottom:10px}
     a{color:#27e2a0;text-decoration:none}
+    a:hover{text-decoration:underline}
   </style>
 </head>
 <body>
   <main>
-    <p><a href="/">← Back to Peakdial</a></p>
+    <nav>
+      <a class="brand" href="/"><img src="/icon.png" alt="" />Peakdial</a>
+      <div class="links">
+        <a href="/">Overview</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="/terms.html">Terms</a>
+        <a href="/support.html">Support</a>
+      </div>
+    </nav>
     <h1>Peakdial Support</h1>
-    <p>Peakdial is free on the App Store for macOS 13+ and iOS.</p>
+    <p class="meta">Free on the App Store for macOS 13+ and iOS / iPadOS</p>
     <h2>Frequently Asked Questions</h2>
     <ul>
       <li><strong>How do I open or collapse details on Mac?</strong> Click any of the four gauges (CPU, RAM, DISK, SCORE) in the Dock-sized bar to slide up detailed diagnostics and sparklines. Click the dial again or click × to collapse.</li>
       <li><strong>How do I move or reset the bar?</strong> Drag anywhere across the capsule to reposition it, or click the chevron (⌄) and choose Snap to Bottom-Right Corner.</li>
       <li><strong>How is System Score calculated?</strong> Score combines 40% CPU headroom, 35% RAM headroom, 15% system load, and 10% SSD capacity &amp; I/O into a 1–100 rating across Peak, Good, Busy, and Slow.</li>
-      <li><strong>What does the Burst Test measure?</strong> It runs a short single-core compute loop, RAM copy bandwidth pass, and sandbox temporary SSD read/write test.</li>
+      <li><strong>What does the Burst Test measure?</strong> It runs a single-core compute loop, RAM copy bandwidth pass, and uncached (<code>F_NOCACHE</code>) temporary SSD read/write benchmark inside the App Sandbox.</li>
     </ul>
-    <h2>Contact Support</h2>
-    <p>Email <a href="mailto:jmat2019@icloud.com">jmat2019@icloud.com</a> for help or bug reports.</p>
+    <h2>Contact &amp; Legal</h2>
+    <p>Email <a href="mailto:jmat2019@icloud.com">jmat2019@icloud.com</a> for help or bug reports. Review our <a href="/privacy.html">Privacy Policy</a> and <a href="/terms.html">Terms &amp; Conditions</a>.</p>
   </main>
 </body>
 </html>
