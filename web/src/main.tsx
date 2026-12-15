@@ -445,6 +445,7 @@ function Page(){
    <div className="footer-shell glass-surface">
     <Brand/>
     <nav className="footer-nav" aria-label="Footer">
+     <a href="/aeo-geo">AEO &amp; GEO Audit</a>
      <a href={LINKS.privacy}>Privacy</a>
      <a href={LINKS.terms}>Terms</a>
      <a href={LINKS.support}>Support</a>
