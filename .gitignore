@@ -1,0 +1,12 @@
+.DS_Store
+node_modules/
+dist/
+build/
+DerivedData/
+*.xcarchive/
+*.xcresult/
+.vercel/
+.expo/
+ios/ios/Pods/
+ios/ios/build/
+ios/.expo/

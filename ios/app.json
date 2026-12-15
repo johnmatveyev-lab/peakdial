@@ -1,0 +1,20 @@
+{
+  "expo": {
+    "name": "Peakdial",
+    "slug": "peakdial",
+    "scheme": "peakdial",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "icon": "./assets/icon.png",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.johnmathews.peakdial",
+      "infoPlist": {
+        "CADisableMinimumFrameDurationOnPhone": true,
+        "UIRequiresFullScreen": true,
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    }
+  }
+}

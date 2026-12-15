@@ -1,0 +1,495 @@
+import React, { useEffect, useState, type PropsWithChildren } from 'react';
+import {
+  View,
+  Text,
+  Pressable,
+  Image,
+  ImageBackground,
+  StyleSheet,
+  ScrollView,
+  Linking,
+  ActionSheetIOS,
+  AccessibilityInfo,
+  NativeModules,
+  useWindowDimensions,
+  type ViewStyle,
+} from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { GlassView, isLiquidGlassAvailable, isGlassEffectAPIAvailable } from 'expo-glass-effect';
+import { BlurView } from 'expo-blur';
+import { StatusBar } from 'expo-status-bar';
+import * as Haptics from 'expo-haptics';
+import { SymbolView } from 'expo-symbols';
+import Animated, { useReducedMotion, cubicBezier } from 'react-native-reanimated';
+import Svg, { Path, G, Circle, Defs, LinearGradient, RadialGradient, Stop } from 'react-native-svg';
+import {
+  arc,
+  colors,
+  details,
+  labels,
+  modes,
+  polar,
+  readingFromLive,
+  sample,
+  scale,
+  scoreRating,
+  series,
+  titles,
+  workloads,
+  type BurstResult,
+  type LiveSnapshot,
+  type Mode,
+  type Reading,
+} from './model';
+
+interface PeakdialTelemetryNative {
+  getSnapshot: () => Promise<LiveSnapshot>;
+  runBurstTest: () => Promise<BurstResult>;
+}
+
+const nativeTelemetry = NativeModules.PeakdialTelemetry as PeakdialTelemetryNative | undefined;
+const glass = isGlassEffectAPIAvailable() && isLiquidGlassAvailable();
+
+function Material({ children, style }: { style?: ViewStyle; children: React.ReactNode }) {
+  const [solid, reduce] = useState(false);
+  useEffect(() => {
+    AccessibilityInfo.isReduceTransparencyEnabled().then(reduce);
+    const sub = AccessibilityInfo.addEventListener('reduceTransparencyChanged', reduce);
+    return () => sub.remove();
+  }, []);
+  if (solid) return <View style={[style, { backgroundColor: '#12213b' }]}>{children}</View>;
+  if (glass)
+    return (
+      <GlassView glassEffectStyle="regular" colorScheme="dark" tintColor="#0c1c365e" style={style}>
+        {children}
+      </GlassView>
+    );
+  return (
+    <BlurView tint="systemChromeMaterialDark" intensity={88} style={style}>
+      {children}
+    </BlurView>
+  );
+}
+
+function Action({
+  onPress,
+  label,
+  children,
+  selected,
+  style,
+}: PropsWithChildren<{ onPress: () => void; label: string; selected?: boolean; style?: ViewStyle }>) {
+  const [down, set] = useState(false);
+  const reduce = useReducedMotion();
+  return (
+    <Pressable
+      accessibilityLabel={label}
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      onPressIn={() => set(true)}
+      onPressOut={() => set(false)}
+      pressRetentionOffset={16}
+      style={style}
+      onPress={onPress}
+    >
+      <Animated.View
+        style={{
+          minHeight: 44,
+          minWidth: 44,
+          alignItems: 'center',
+          justifyContent: 'center',
+          transitionProperty: 'transform',
+          transitionDuration: '120ms',
+          transitionTimingFunction: cubicBezier(0.23, 1, 0.32, 1),
+          transform: [{ scale: down && !reduce ? 0.97 : 1 }],
+        }}
+      >
+        {children}
+      </Animated.View>
+    </Pressable>
+  );
+}
+
+const dot = (ink: string, w = 9) => ({ backgroundColor: ink, borderRadius: w, width: w, height: w });
+
+function NativeGauge({ m, s, active, size, select }: { m: Mode; s: Reading; active: boolean; size: number; select: () => void }) {
+  const ink = colors[s.rating[m]];
+  const ratio = s.ratio[m];
+  const id = 'face' + m;
+  return (
+    <Action label={titles[m] + ', ' + s.compact[m] + ', ' + s.rating[m]} selected={active} onPress={select}>
+      <View style={{ width: size, height: size }}>
+        <Svg viewBox="0 0 100 100" width={size} height={size}>
+          <Defs>
+            <RadialGradient id={id} r="60%" cx="48%" cy="34%">
+              <Stop stopColor="#3e557b" />
+              <Stop offset="100%" stopColor="#061020" />
+            </RadialGradient>
+          </Defs>
+          <Circle cx="50" cy="50" r="48" fill={'url(#' + id + ')'} stroke={active ? ink : '#b4cced69'} strokeWidth={active ? 2.2 : 1} />
+          <Path d={arc(41, -118, 118)} stroke={ink} strokeOpacity={0.22} strokeWidth={5.3} fill="none" />
+          <Path d={arc(41, -118, -118 + Math.max(0.019, ratio) * 236)} stroke={ink} strokeWidth={6} strokeLinecap="round" fill="none" />
+          {Array.from({ length: 9 }, (_, i) => i * 29.5 - 118).map((d) => (
+            <Path key={d} d={'M' + polar(32.5, d).join(' ') + 'L' + polar(37, d).join(' ')} stroke="#ebf3ff" strokeWidth={1.2} />
+          ))}
+          <G rotation={ratio * 236 - 118} origin="50,50">
+            <Path d="M47 51 L50 20 L53 51 Z" fill="white" />
+          </G>
+          <Circle cx={50} cy={50} r={5.2} fill={ink} />
+          <Circle cx={50} cy={50} r={2.2} fill="#0b1a30" />
+        </Svg>
+        <Text maxFontSizeMultiplier={1.1} adjustsFontSizeToFit numberOfLines={1} style={[st.dialValue, { fontSize: size * (m === 'disk' ? 0.124 : 0.155) }]}>
+          {s.compact[m]}
+        </Text>
+      </View>
+      <View style={[st.row, { gap: 5, marginTop: 5 }]}>
+        <View style={dot(ink, 6)} />
+        <Text style={st.dialLabel} maxFontSizeMultiplier={1.35}>
+          {labels[m]}
+        </Text>
+      </View>
+    </Action>
+  );
+}
+
+function Spark({
+  m,
+  ink,
+  tick,
+  scene,
+  customValues,
+}: {
+  m: Mode;
+  ink: string;
+  tick: number;
+  scene: number;
+  customValues?: number[];
+}) {
+  const samples = series(m, tick, Math.max(0, scene), customValues);
+  const points = samples.map((n, i) => [i * 9 + 3, 72 * (1 - n)]);
+  let line = 'M' + points[0].join(' ');
+  for (let i = 1; i < points.length; i++) {
+    const [x, y] = points[i];
+    const [x0, y0] = points[i - 1];
+    line += ' C ' + (x0 + 4.5) + ' ' + y0 + ' ' + (x - 4.5) + ' ' + y + ' ' + x + ' ' + y;
+  }
+  const endY = points[points.length - 1]?.[1] ?? 36;
+  return (
+    <Svg width="100%" height={80} viewBox="0 0 288 80" preserveAspectRatio="none">
+      <Defs>
+        <LinearGradient id="fade" x1="0%" y1="0%" x2="0%" y2="100%">
+          <Stop stopColor={ink} stopOpacity={0.31} />
+          <Stop stopColor={ink} offset="100%" stopOpacity={0} />
+        </LinearGradient>
+      </Defs>
+      <Path d={line + ' L282 80 L3 80 Z'} fill="url(#fade)" />
+      <Path d={line} stroke={ink} strokeWidth={2.1} fill="none" strokeLinecap="round" />
+      <Circle cx={282} cy={endY} fill={ink} r={3.6} />
+    </Svg>
+  );
+}
+
+function seedRing(val: number): number[] {
+  const offsets = [-1.4, -0.8, 0.3, 1.1, 0.4, -0.6, -1.2, -0.4, 0.9, 1.5, 0.6, -0.3, -1.0, -0.2, 0.7, 1.2];
+  return Array.from({ length: 32 }, (_, i) => Math.max(0.5, Math.min(100, val + offsets[i % 16])));
+}
+
+function Preview() {
+  const [m, select] = useState<Mode>('score');
+  const [tick, setTick] = useState(0);
+  const [source, setSource] = useState<'live' | number>(nativeTelemetry ? 'live' : 0);
+  const [playing, setPlay] = useState(true);
+  const [liveSnap, setLiveSnap] = useState<LiveSnapshot | null>(null);
+  const [liveBurst, setLiveBurst] = useState<BurstResult | null>(null);
+  const [simBurst, setSimBurst] = useState<BurstResult | null>(null);
+  const [testing, setTesting] = useState(false);
+  const [ring, setRing] = useState<Record<Mode, number[]> | null>(null);
+
+  const { width, fontScale } = useWindowDimensions();
+  const size = Math.min(88, (width - 78) / 4);
+
+  const state: Reading =
+    source === 'live' && liveSnap ? readingFromLive(liveSnap, liveBurst) : sample(typeof source === 'number' ? source : 0, tick, simBurst);
+  const ink = colors[state.rating[m]];
+  const rail = scale(m, state);
+
+  useEffect(() => {
+    function link(url: string | null) {
+      const chosen = url?.split('://')[1]?.split('/')[0] as Mode;
+      if (modes.includes(chosen)) {
+        select(chosen);
+        setPlay(false);
+        setSource(0);
+        setTick(chosen === 'cpu' ? 2 : 0);
+      }
+    }
+    Linking.getInitialURL().then(link);
+    const sub = Linking.addEventListener('url', (e) => link(e.url));
+    return () => sub.remove();
+  }, []);
+
+  useEffect(() => {
+    if (source !== 'live' || !nativeTelemetry) return;
+    let active = true;
+
+    const poll = () => {
+      nativeTelemetry
+        .getSnapshot()
+        .then((snap) => {
+          if (!active) return;
+          setLiveSnap(snap);
+          const next = readingFromLive(snap, liveBurst);
+          setRing((prev) => {
+            if (!prev) {
+              return {
+                cpu: seedRing(next.ratio.cpu * 100),
+                ram: seedRing(next.ratio.ram * 100),
+                disk: seedRing(next.ratio.disk * 100),
+                score: seedRing(next.ratio.score * 100),
+              };
+            }
+            return {
+              cpu: [...prev.cpu.slice(1), next.ratio.cpu * 100],
+              ram: [...prev.ram.slice(1), next.ratio.ram * 100],
+              disk: [...prev.disk.slice(1), next.ratio.disk * 100],
+              score: [...prev.score.slice(1), next.ratio.score * 100],
+            };
+          });
+        })
+        .catch(() => {});
+    };
+
+    poll();
+    if (!playing) return;
+    const timer = setInterval(poll, 1000);
+    return () => {
+      active = false;
+      clearInterval(timer);
+    };
+  }, [source, playing, liveBurst]);
+
+  useEffect(() => {
+    if (source !== 'live' && playing) {
+      const t = setInterval(() => setTick((n) => n + 1), 1500);
+      return () => clearInterval(t);
+    }
+  }, [source, playing]);
+
+  function menu() {
+    const options = nativeTelemetry
+      ? ['This iPhone · Live', ...workloads.map((w) => w.name), 'Cancel']
+      : [...workloads.map((w) => w.name), 'Cancel'];
+    const cancelIndex = options.length - 1;
+    ActionSheetIOS.showActionSheetWithOptions(
+      {
+        title: 'Telemetry source',
+        options,
+        cancelButtonIndex: cancelIndex,
+        userInterfaceStyle: 'dark',
+      },
+      (i) => {
+        if (i === cancelIndex) return;
+        if (nativeTelemetry) {
+          if (i === 0) {
+            setSource('live');
+            setPlay(true);
+          } else {
+            setSource(i - 1);
+            setTick(0);
+          }
+        } else if (i < workloads.length) {
+          setSource(i);
+          setTick(0);
+        }
+        Haptics.selectionAsync();
+      }
+    );
+  }
+
+  function triggerBurstTest() {
+    if (testing) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    if (!nativeTelemetry) {
+      setSimBurst({ cpuMops: 312.8, ramGbps: 36.4, ssdReadMBps: 5420, ssdWriteMBps: 4890 });
+      return;
+    }
+    setTesting(true);
+    nativeTelemetry
+      .runBurstTest()
+      .then((res) => {
+        if (source === 'live') setLiveBurst(res);
+        else setSimBurst(res);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      })
+      .catch(() => {})
+      .finally(() => setTesting(false));
+  }
+
+  const tested = source === 'live' ? liveBurst !== null : simBurst !== null;
+  const sourceTitle = source === 'live' ? 'This iPhone' : 'Sample Mac';
+  const sourceBadge = source === 'live' ? 'Live telemetry' : workloads[source].name;
+
+  return (
+    <ImageBackground style={{ flex: 1, backgroundColor: '#0b1d3e' }} source={require('./assets/alpine.jpg')}>
+      <StatusBar style="light" />
+      <SafeAreaView style={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={st.page} showsVerticalScrollIndicator={false}>
+          <View style={st.top}>
+            <View style={st.row}>
+              <Image source={require('./assets/icon.png')} style={st.icon} />
+              <Text style={st.brand}>Peakdial</Text>
+            </View>
+            <Material style={st.circle}>
+              <Action label={playing ? 'Pause sampling' : 'Resume sampling'} onPress={() => setPlay(!playing)}>
+                <SymbolView name={playing ? 'pause.fill' : 'play.fill'} size={17} tintColor="white" />
+              </Action>
+            </Material>
+          </View>
+          <View style={{ minHeight: 36, flex: 1 }} />
+          <View style={st.context}>
+            <Text style={st.sample}>{sourceTitle}</Text>
+            <Action label="Change telemetry source" onPress={menu}>
+              <View style={st.row}>
+                <Text style={st.workload}>{sourceBadge}</Text>
+                <SymbolView name="chevron.up.chevron.down" size={14} tintColor="white" />
+              </View>
+            </Action>
+          </View>
+          <Material style={st.plate}>
+            <View style={st.inner}>
+              <View style={[st.row, { flexWrap: 'wrap' }]}>
+                <View style={dot(ink, 10)} />
+                <Text style={st.heading}>{titles[m]}</Text>
+                {(m === 'disk' || m === 'score') && (
+                  <Pressable onPress={triggerBurstTest} style={[st.burstBtn, testing && { opacity: 0.6 }]}>
+                    <SymbolView name="bolt.fill" size={12} tintColor={ink} />
+                    <Text style={[st.burstText, { color: ink }]}>{testing ? 'Testing…' : 'Burst test'}</Text>
+                  </Pressable>
+                )}
+              </View>
+              <View style={st.number}>
+                <Text numberOfLines={1} adjustsFontSizeToFit style={st.value}>
+                  {state.detail[m]}
+                </Text>
+                <Text style={[st.badge, { backgroundColor: ink + '1e', color: ink, borderColor: ink + '70' }]}>{state.rating[m]}</Text>
+              </View>
+              <Spark m={m} ink={ink} scene={typeof source === 'number' ? source : 0} tick={tick} customValues={source === 'live' && ring ? ring[m] : undefined} />
+              <View style={st.rail}>
+                {rail.levels.map((level, i) => (
+                  <View key={level} style={{ flex: rail.amounts[i] }}>
+                    <View style={{ height: 6, borderRadius: 6, opacity: level === state.rating[m] ? 1 : 0.42, backgroundColor: colors[level] }} />
+                    <Text maxFontSizeMultiplier={1.15} numberOfLines={1} adjustsFontSizeToFit style={[st.level, { color: colors[level] }]}>
+                      {level}
+                    </Text>
+                  </View>
+                ))}
+                <View style={[st.mark, { left: (rail.marker + '%') as `${number}%` }]} />
+              </View>
+              {m === 'score' ? (
+                state.rows.map(([key, n, value]) => (
+                  <View style={[st.row, { flexWrap: 'wrap', minHeight: 40 }]} key={key}>
+                    <View style={[st.row, { minWidth: '42%' }]}>
+                      <View style={dot(colors[scoreRating(n)], 8)} />
+                      <Text style={st.label}>{key}</Text>
+                    </View>
+                    {fontScale <= 1.15 && (
+                      <View style={st.line}>
+                        <View style={{ height: 7, width: (n + '%') as `${number}%`, backgroundColor: colors[scoreRating(n)], borderRadius: 5 }} />
+                      </View>
+                    )}
+                    <Text style={[st.label, { minWidth: '29%', marginLeft: 'auto', textAlign: 'right' }]}>{value}</Text>
+                  </View>
+                ))
+              ) : (
+                <View style={st.grid}>
+                  {details(m, state, tested).map(([key, v, note]) => (
+                    <View key={key} style={{ width: fontScale > 1.2 ? '100%' : '49%', minHeight: 80, justifyContent: 'center' }}>
+                      <Text style={st.sub}>{key}</Text>
+                      <Text style={st.metric}>{v}</Text>
+                      <Text style={st.sub}>{note}</Text>
+                    </View>
+                  ))}
+                </View>
+              )}
+              <View style={st.thermal}>
+                <SymbolView name="thermometer.medium" size={17} tintColor="#cfe1ff" />
+                <Text style={st.label}>{state.thermal}</Text>
+                <Text style={[st.sub, { marginLeft: 'auto' }]}>{state.hardwareSubtitle}</Text>
+              </View>
+            </View>
+          </Material>
+          <Material style={st.dock}>
+            <View style={st.strip}>
+              {modes.map((id) => (
+                <NativeGauge
+                  key={id}
+                  m={id}
+                  active={id === m}
+                  s={state}
+                  size={size}
+                  select={() => {
+                    if (m !== id) {
+                      select(id);
+                      Haptics.selectionAsync();
+                    }
+                  }}
+                />
+              ))}
+            </View>
+          </Material>
+        </ScrollView>
+      </SafeAreaView>
+    </ImageBackground>
+  );
+}
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <Preview />
+    </SafeAreaProvider>
+  );
+}
+
+const st = StyleSheet.create({
+  page: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14, flexGrow: 1, width: '100%', maxWidth: 580, alignSelf: 'center' },
+  row: { flexDirection: 'row', gap: 8, alignItems: 'center' },
+  top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  brand: { color: 'white', fontSize: 26, fontWeight: '700', letterSpacing: -0.7 },
+  icon: { width: 41, height: 41, borderRadius: 11 },
+  circle: { borderRadius: 25, overflow: 'hidden' },
+  context: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 8, marginBottom: 5, flexWrap: 'wrap' },
+  workload: { fontSize: 16, fontWeight: '600', color: 'white' },
+  sample: { color: 'white', fontSize: 16, fontWeight: '500' },
+  plate: { borderRadius: 34, overflow: 'hidden' },
+  inner: { padding: 21, backgroundColor: '#09182e74' },
+  heading: { fontSize: 20, fontWeight: '600', color: 'white', letterSpacing: -0.25 },
+  burstBtn: {
+    marginLeft: 'auto',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 12,
+    backgroundColor: '#ffffff18',
+    borderWidth: 1,
+    borderColor: '#ffffff30',
+  },
+  burstText: { fontSize: 12, fontWeight: '600' },
+  number: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8, marginVertical: 8 },
+  value: { fontSize: 46, fontWeight: '600', letterSpacing: -1.4, color: 'white', flexShrink: 1, fontVariant: ['tabular-nums'] },
+  badge: { fontSize: 16, fontWeight: '600', paddingHorizontal: 12, paddingVertical: 5, borderRadius: 12, overflow: 'hidden', borderWidth: 1 },
+  rail: { flexDirection: 'row', gap: 4, marginBottom: 15, marginTop: 9 },
+  mark: { position: 'absolute', width: 9, height: 15, marginLeft: -4, top: -4.5, borderRadius: 8, backgroundColor: 'white' },
+  level: { textAlign: 'center', marginTop: 7, fontSize: 13, fontWeight: '600' },
+  label: { color: '#f5f9ff', fontWeight: '500', fontSize: 15, letterSpacing: -0.2, fontVariant: ['tabular-nums'] },
+  line: { flex: 1, height: 7, backgroundColor: '#ffffff26', borderRadius: 6 },
+  thermal: { flexDirection: 'row', gap: 6, alignItems: 'center', borderTopWidth: StyleSheet.hairlineWidth, borderColor: '#bcd8f560', marginTop: 12, paddingTop: 14, flexWrap: 'wrap' },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between' },
+  sub: { color: '#cddcf3', fontSize: 13 },
+  metric: { color: 'white', fontWeight: '600', marginVertical: 3, fontSize: 18 },
+  dock: { borderRadius: 34, marginTop: 14, overflow: 'hidden' },
+  strip: { flexDirection: 'row', justifyContent: 'space-between', padding: 13, backgroundColor: '#06132b63' },
+  dialValue: { position: 'absolute', top: '61%', color: 'white', textAlign: 'center', width: '100%', fontWeight: '600', fontVariant: ['tabular-nums'] },
+  dialLabel: { color: 'white', fontSize: 13, fontWeight: '600' },
+});
