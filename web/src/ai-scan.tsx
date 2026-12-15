@@ -121,7 +121,7 @@ function AIScanPage() {
               </p>
 
               <div className="ai-hero-actions">
-                <button type="button" className="btn-download-primary" onClick={triggerScan} disabled={scanning}>
+                <button type="button" className="try-primary" onClick={triggerScan} disabled={scanning}>
                   <Lightning weight="fill" />
                   {scanning ? 'Scanning hardware…' : 'Rescan My System Free'}
                 </button>
