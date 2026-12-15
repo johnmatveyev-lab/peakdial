@@ -54,8 +54,8 @@ nav span::before{content:"";position:absolute;inset:0;border-radius:inherit;padd
 nav svg,.store svg{font-size:1.3em}
 
 /* Hero grid — background stays locked while left copy crossfades smoothly with zero layout jump */
-.hero{flex:1;display:grid;grid-template-columns:46% 50%;justify-content:space-between;align-items:center;padding-block:clamp(14px,2vh,52px) clamp(38px,5.6vh,96px);position:relative;z-index:3}
-.copy{padding-top:2.2vw;text-shadow:0 3px 18px rgba(4,14,34,.62)}
+.hero{flex:1;display:grid;grid-template-columns:46% 50%;justify-content:space-between;align-items:center;padding-block:clamp(6px,1.2vh,26px) clamp(22px,3.2vh,52px);position:relative;z-index:3}
+.copy{padding-top:0;text-shadow:0 3px 18px rgba(4,14,34,.62)}
 .hero-copy-stack{display:grid;align-items:end;position:relative}
 .hero-copy-slide{grid-area:1/1;will-change:opacity,transform,filter;transition:opacity .42s cubic-bezier(.22,1,.36,1),transform .48s cubic-bezier(.22,1,.36,1),filter .40s cubic-bezier(.22,1,.36,1)}
 .hero-copy-slide.is-active{opacity:1;transform:translate3d(0,0,0) scale(1);filter:blur(0px);pointer-events:auto;z-index:2}
@@ -68,7 +68,7 @@ nav svg,.store svg{font-size:1.3em}
 }
 .hero-3d-card{width:100%;transform-style:preserve-3d}
 .hero-3d-card.is-turning{animation:heroCardTurn3D .34s cubic-bezier(.22,1,.36,1)}
-.hero-steps-wrap{margin-top:20px;display:inline-flex;flex-direction:column;gap:8px;max-width:100%}
+.hero-steps-wrap{margin-top:14px;display:inline-flex;flex-direction:column;gap:8px;max-width:100%}
 .hero-steps{position:relative;display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:999px;background:linear-gradient(154deg,rgba(255,255,255,.14) 0%,rgba(12,28,56,.26) 52%,rgba(6,16,34,.42) 100%);-webkit-backdrop-filter:blur(8px) saturate(1.5);backdrop-filter:blur(8px) saturate(1.5);box-shadow:0 8px 22px -6px rgba(2,8,20,.56),inset 0 1.5px 4px rgba(0,8,22,.28)}
 .hero-steps::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.15px;pointer-events:none;background:conic-gradient(from 295deg,rgba(255,255,255,.88) 0deg,rgba(232,245,255,.68) 46deg,rgba(165,204,242,.15) 104deg,rgba(255,255,255,.82) 182deg,rgba(218,238,255,.64) 226deg,rgba(155,194,234,.14) 292deg,rgba(255,255,255,.88) 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 .hero-steps button{position:relative;z-index:1;padding:6px 13px;border-radius:999px;font-size:13px;font-weight:580;color:#d0e2f8;transition:background-color .16s var(--ease),color .16s var(--ease),box-shadow .16s var(--ease)}
@@ -77,8 +77,8 @@ nav svg,.store svg{font-size:1.3em}
 .hero-scroll-rail{width:100%;height:3px;border-radius:999px;background:rgba(216,234,255,.16);overflow:hidden;box-shadow:inset 0 1px 2px rgba(2,8,20,.5)}
 .hero-scroll-fill{display:block;height:100%;width:100%;border-radius:inherit;background:linear-gradient(90deg,#9ee5ff 0%,#ffffff 55%,#27E2A0 100%);box-shadow:0 0 10px rgba(158,229,255,.65);transform-origin:left center;transform:scaleX(calc(.06 + var(--hero-progress,0) * .94));will-change:transform}
 h1,.hero-title{font-size:clamp(58px,min(6.15vw,10.2vh),96px);line-height:1.01;font-weight:700;letter-spacing:-.03em}
-.copy>p,.hero-copy-slide>p{font-size:clamp(19px,1.76vw,28px);max-width:19.6em;line-height:1.4;letter-spacing:-.014em;color:#edf4ff;margin-top:1.15em;text-wrap:pretty}
-.actions{margin-top:clamp(27px,2.9vw,48px);gap:clamp(22px,2.25vw,44px);font-size:clamp(16px,1.45vw,23px);font-weight:560;letter-spacing:-.01em}
+.copy>p,.hero-copy-slide>p{font-size:clamp(18px,1.62vw,25px);max-width:19.6em;line-height:1.38;letter-spacing:-.014em;color:#edf4ff;margin-top:.85em;text-wrap:pretty}
+.actions{margin-top:clamp(18px,2vw,32px);gap:clamp(22px,2.25vw,44px);font-size:clamp(16px,1.4vw,22px);font-weight:560;letter-spacing:-.01em}
 .try,.actions a,.pause{gap:.55em;white-space:nowrap}
 
 /* Tactile Convex Liquid Glass Primary CTA ("Try the demo") */
@@ -91,7 +91,7 @@ h1,.hero-title{font-size:clamp(58px,min(6.15vw,10.2vh),96px);line-height:1.01;fo
 .actions a:hover svg{transform:translateY(2px)}
 
 /* Large Interactive Liquid Glass App Store Buttons with Brushed Silver Rim */
-.store{margin-top:1.55em;display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
+.store{margin-top:1.15em;display:flex;flex-wrap:wrap;gap:14px;align-items:stretch}
 .store-btn{position:relative;display:inline-flex;align-items:center;gap:14px;padding:13px 20px 13px 15px;min-height:60px;border-radius:20px;overflow:hidden;isolation:isolate;color:#ffffff;text-shadow:0 1px 10px rgba(2,8,22,.86);background:linear-gradient(154deg,rgba(255,255,255,.22) 0%,rgba(196,216,240,.10) 46%,rgba(14,28,54,.30) 100%);-webkit-backdrop-filter:blur(6px) saturate(1.6) contrast(1.06);backdrop-filter:blur(6px) saturate(1.6) contrast(1.06);backdrop-filter:url(#liquid-glass-pill);box-shadow:0 14px 32px -10px rgba(2,8,22,.72),0 0 0 1px rgba(226,236,248,.22),0 0 22px rgba(220,234,250,.14),inset 0 1.5px 2px rgba(255,255,255,.55),inset 0 -2px 6px rgba(4,12,28,.34);transition:transform .22s var(--ease),box-shadow .26s var(--ease),background .26s var(--ease)}
 .store-btn::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:2px;pointer-events:none;z-index:2;background:conic-gradient(from 292deg,#ffffff 0deg,#e4ebf4 34deg,#96a4b6 76deg,#cfd8e4 114deg,#ffffff 168deg,#d7e1ed 212deg,#8997aa 262deg,#e9eff7 316deg,#ffffff 360deg);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 .store-btn::after{content:"";position:absolute;inset:-40% -25%;pointer-events:none;z-index:1;background:linear-gradient(112deg,transparent 36%,rgba(255,255,255,.32) 48%,rgba(225,236,248,.12) 54%,transparent 64%);transform:translateX(-115%);transition:transform .65s var(--ease)}
@@ -353,9 +353,8 @@ h2{font-size:clamp(38px,3.38vw,58px);letter-spacing:-.036em;font-weight:680;line
  .wrap{width:min(89%,620px)}.summit-track{min-height:auto}.summit{position:relative;min-height:auto;background-size:auto max(900px,100%);background-position:22% top}
  .hero-steps-wrap{width:100%}
  .hero-scroll-rail{display:none}
- .hero-steps{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:2px;overflow-x:auto;scrollbar-width:none}
- .hero-steps::-webkit-scrollbar{display:none}
- .hero-steps button{padding:6px 8px;font-size:11.5px;white-space:nowrap}
+ .hero-steps{width:100%;flex-wrap:nowrap;justify-content:space-between;gap:1px;padding:3px}
+ .hero-steps button{padding:6px 5px;font-size:10.5px;white-space:nowrap;flex:1;text-align:center}
  header{padding-block:23px 0}.brand{font-size:23px}header nav{gap:1.25em;font-size:15px}header nav span,header nav a:first-child{display:none}
  .hero{display:flex;flex-direction:column;gap:42px;padding:0 0 54px;align-items:stretch;transform:none;opacity:1}
  .copy{padding-top:clamp(130px,27vw,185px);transform:none}
