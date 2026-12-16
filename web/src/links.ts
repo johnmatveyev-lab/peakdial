@@ -13,6 +13,8 @@ export const LINKS={
  isMacLive:Boolean(macAppStore),
  isIosLive:Boolean(iosAppStore),
  macUrl:macAppStore||'/support.html#mac-app-store',
+ macDirectDmg:'/downloads/PeakMaxx-macOS.dmg',
+ macMirrorDmg:'https://github.com/johnmatveyev-lab/peakdial/releases/latest/download/PeakMaxx-macOS.dmg',
  iosUrl:iosAppStore||'/support.html#ios-app-store',
  testflight:'https://testflight.apple.com/join/E2UTRd7q',
  privacy:'/privacy.html',

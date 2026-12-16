@@ -334,7 +334,7 @@ function Page(){
         })}
        </div>
        <div className="actions">
-        <a className="try-primary" href={LINKS.macUrl} target="_blank" rel="noopener noreferrer"><AppleLogo weight="fill"/>Download for Mac — Free</a>
+        <a className="try-primary" href={LINKS.macDirectDmg} download="PeakMaxx-macOS.dmg"><AppleLogo weight="fill"/>Download for Mac — Free (.dmg)</a>
         <button type="button" className="try-secondary" onClick={()=>show(true)} aria-haspopup="dialog">View Web Demo</button>
        </div>
        <div className="store-badges" role="group" aria-label="Download PeakMaxx">

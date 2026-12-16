@@ -76,7 +76,7 @@ export function SiteNav({ active }: { active: NavPage }) {
                 <small>Apple Silicon Native</small>
               </span>
             </span>
-            <a className="nav-dl-white" href={LINKS.macUrl} target="_blank" rel="noopener noreferrer">
+            <a className="nav-dl-white" href={LINKS.macDirectDmg} download="PeakMaxx-macOS.dmg">
               <AppleLogo weight="fill" />
               Download Free
             </a>
