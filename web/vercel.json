@@ -6,6 +6,9 @@
     { "source": "/ai-scan", "destination": "/ai-scan.html" },
     { "source": "/audit", "destination": "/audit.html" },
     { "source": "/aeo-geo", "destination": "/aeo-geo.html" },
-    { "source": "/ai-usage", "destination": "/ai-usage.html" }
+    { "source": "/ai-usage", "destination": "/ai-usage.html" },
+    { "source": "/privacy", "destination": "/privacy.html" },
+    { "source": "/terms", "destination": "/terms.html" },
+    { "source": "/support", "destination": "/support.html" }
   ]
 }
