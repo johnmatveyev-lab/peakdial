@@ -1,4 +1,4 @@
-// Single source of truth for Peakdial App Store, legal, and support links.
+// Single source of truth for PeakMaxx App Store, legal, and support links.
 export const APP_STORE_IDS={
  mac:'6847651029',
  ios:'6847651029'

@@ -126,7 +126,7 @@ function AIUsagePage() {
                 on-device login cookies with zero third-party password sharing.
               </p>
 
-              <div className="store" role="group" aria-label="Download Peakmaxx">
+              <div className="store" role="group" aria-label="Download PeakMaxx">
                 <a className="store-btn store-mac" href={LINKS.macUrl} target="_blank" rel="noopener noreferrer">
                   <span className="store-icon" aria-hidden="true">
                     <AppleLogo weight="fill" />
@@ -226,7 +226,7 @@ function AIUsagePage() {
               <div>
                 <span className="section-eyebrow"><Cookie weight="fill" />100% Local Session Cookies · Zero Cloud Storage</span>
                 <h2>Stop guessing which AI subscription has headroom left.</h2>
-                <p>Join early access for the AI Subscription Usage Tracker add-on inside Peakmaxx for macOS &amp; iOS.</p>
+                <p>Join early access for the AI Subscription Usage Tracker add-on inside PeakMaxx for macOS &amp; iOS.</p>
                 {joined ? (
                   <p style={{ color: '#27E2A0', fontWeight: 700, marginTop: 14 }}>
                     <Check weight="bold" /> You&apos;re on the list ({email})! We&apos;ll send your TestFlight build link shortly.

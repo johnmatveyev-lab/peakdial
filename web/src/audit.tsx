@@ -41,7 +41,7 @@ const SAMPLE_REPORT: AuditReport = {
     { name: 'UX & Structure', score: 92, rating: 'Peak' },
   ],
   telemetry: {
-    url: 'https://peakdial.vercel.app',
+    url: 'https://peakmaxx.vercel.app',
     status: 200,
     ttfbMs: 142,
     totalMs: 228,
@@ -51,7 +51,7 @@ const SAMPLE_REPORT: AuditReport = {
     httpsOk: true,
     hasHsts: true,
     hasCsp: false,
-    title: 'Peakmaxx — Performance monitor for Mac, iPhone & iPad',
+    title: 'PeakMaxx — Performance monitor for Mac, iPhone & iPad',
     h1Count: 1,
     imgCount: 4,
     imgWithAlt: 4,
@@ -60,7 +60,7 @@ const SAMPLE_REPORT: AuditReport = {
   summary: 'Fast edge response (142 ms TTFB) and clean Brotli delivery. Adding a Content-Security-Policy header and canonical tag pushes this site into Peak (92+).',
   findings: [
     { title: 'Missing Content-Security-Policy header', impact: 'High', category: 'Security', fix: 'Add a Content-Security-Policy header in vercel.json to protect against script injection.' },
-    { title: 'Add canonical URL tag', impact: 'Medium', category: 'SEO', fix: 'Include <link rel="canonical" href="https://peakdial.vercel.app/" /> in index.html.' },
+    { title: 'Add canonical URL tag', impact: 'Medium', category: 'SEO', fix: 'Include <link rel="canonical" href="https://peakmaxx.vercel.app/" /> in index.html.' },
     { title: 'Edge cache static assets aggressively', impact: 'Low', category: 'Performance', fix: 'Serve hashed Vite assets with immutable 1-year Cache-Control headers.' },
     { title: 'Strong mobile viewport & alt coverage', impact: 'Low', category: 'UX', fix: 'All images carry descriptive alt text and viewport scaling is configured cleanly.' },
   ],
@@ -68,7 +68,7 @@ const SAMPLE_REPORT: AuditReport = {
 };
 
 function AuditPage() {
-  const [urlInput, setUrlInput] = useState('https://peakdial.vercel.app');
+  const [urlInput, setUrlInput] = useState('https://peakmaxx.vercel.app');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [report, setReport] = useState<AuditReport>(SAMPLE_REPORT);
@@ -98,7 +98,7 @@ function AuditPage() {
   }
 
   function copyShareCard() {
-    const text = `Website Audit for ${report.telemetry.url}: ${report.overall}/100 (${report.rating}) · TTFB ${report.telemetry.ttfbMs}ms · Powered by Peakmaxx`;
+    const text = `Website Audit for ${report.telemetry.url}: ${report.overall}/100 (${report.rating}) · TTFB ${report.telemetry.ttfbMs}ms · Powered by PeakMaxx`;
     navigator.clipboard?.writeText(text).catch(() => {});
     setCopied(true);
     window.setTimeout(() => setCopied(false), 1800);

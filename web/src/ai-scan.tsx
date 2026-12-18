@@ -321,7 +321,7 @@ function AIScanPage() {
               <div>
                 <span className="section-eyebrow">
                   <Sparkle weight="fill" />
-                  Peakmaxx Pro Inside the App
+                  PeakMaxx Pro Inside the App
                 </span>
                 <h2>
                   Want exact kernel-level
@@ -330,8 +330,8 @@ function AIScanPage() {
                 </h2>
                 <p>
                   Browsers intentionally hide real unified memory pressure, thermal throttling, and true NVMe read speeds.
-                  Download Peakmaxx free for live CPU, RAM, Disk, and Score gauges—then unlock{' '}
-                  <strong>Peakmaxx Pro AI Fit</strong> right inside the app for hardware-verified model recommendations.
+                  Download PeakMaxx free for live CPU, RAM, Disk, and Score gauges—then unlock{' '}
+                  <strong>PeakMaxx Pro AI Fit</strong> right inside the app for hardware-verified model recommendations.
                 </p>
                 <ul className="pro-perks">
                   <li>
@@ -374,7 +374,7 @@ function AIScanPage() {
                 >
                   <Sparkle weight="fill" /> Unlock PeakMaxx Pro — $4.99
                 </button>
-                <div className="store" role="group" aria-label="Download Peakmaxx">
+                <div className="store" role="group" aria-label="Download PeakMaxx">
                   <a className="store-btn store-mac" href={LINKS.macUrl} target="_blank" rel="noopener noreferrer">
                     <span className="store-icon" aria-hidden="true">
                       <AppleLogo weight="fill" />
@@ -399,7 +399,7 @@ function AIScanPage() {
                   </a>
                 </div>
                 <p className="pro-subnote">
-                  Core system gauges and burst tests are 100% free forever. Peakmaxx Pro AI Model Advisor is an optional
+                  Core system gauges and burst tests are 100% free forever. PeakMaxx Pro AI Model Advisor is an optional
                   one-time upgrade inside the app.
                 </p>
               </div>

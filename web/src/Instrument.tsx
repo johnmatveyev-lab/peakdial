@@ -117,7 +117,7 @@ export function HUD({start='score',scenario=0,live=false,fixedTick=0,dockOnly=fa
   {pinned&&!mode&&<button type="button" className="return" onClick={()=>pin(false)}>Return to page</button>}
  </div>;
  return <div className={'hud-slot'+(guide?' guide-slot':'')}>
-  {closed?<button type="button" className="restore" onClick={()=>{hide(false);setMode(guideMode||start)}}><ArrowCounterClockwise/>Reopen Peakmaxx</button>:
+  {closed?<button type="button" className="restore" onClick={()=>{hide(false);setMode(guideMode||start)}}><ArrowCounterClockwise/>Reopen PeakMaxx</button>:
    (pinned&&typeof document!=='undefined'?createPortal(hudNode,document.body):hudNode)}
  </div>
 }

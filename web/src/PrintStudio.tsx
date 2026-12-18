@@ -16,7 +16,7 @@ function MacMenuBar(){
  return <div className="mac-menubar">
   <div className="mac-menu-left">
    <AppleLogo weight="fill"/>
-   <strong>Peakdial</strong>
+   <strong>PeakMaxx</strong>
    <span>View</span>
    <span>Gauges</span>
    <span>Window</span>
@@ -121,7 +121,7 @@ function MacStoreMockup(){
   <MacMenuBar/>
   <div className="mac-store-body">
    <div className="mac-store-copy">
-    <div className="store-brand"><img src={icon} alt=""/><span>Peakdial</span></div>
+    <div className="store-brand"><img src={icon} alt=""/><span>PeakMaxx</span></div>
     <h1>{spec.headline.split('\n').map((line,i)=><span key={i}>{line}{i===0&&<br/>}</span>)}</h1>
     <p>{spec.sub}</p>
     <div className="store-tiers">
@@ -165,13 +165,13 @@ function IPhoneStoreMockup(){
   <img src={altitude} alt="" className="ab-bg iphone-bg"/>
   <div className="iphone-scrim"/>
   <div className="iphone-head">
-   <div className="store-brand iphone-brand"><img src={icon} alt=""/><span>Peakdial</span></div>
+   <div className="store-brand iphone-brand"><img src={icon} alt=""/><span>PeakMaxx</span></div>
    <h1>{spec.headline.split('\n').map((line,i)=><span key={i}>{line}{i===0&&<br/>}</span>)}</h1>
    <p>{spec.sub}</p>
   </div>
   <div className="iphone-frame-wrap">
    <div className="iphone-bezel">
-    <img src={spec.img} alt="Peakdial iOS 26 Liquid Glass screen"/>
+    <img src={spec.img} alt="PeakMaxx iOS 26 Liquid Glass screen"/>
    </div>
   </div>
  </div>;
@@ -194,9 +194,9 @@ function BrandSheet(){
  return <div className="artboard brand-sheet">
   <div className="bs-header">
    <div className="bs-lockup">
-    <img src={icon} alt="Peakdial Icon" className="bs-icon-lg"/>
+    <img src={icon} alt="PeakMaxx Icon" className="bs-icon-lg"/>
     <div>
-     <h1>Peakdial</h1>
+     <h1>PeakMaxx</h1>
      <p>Brand Identity &amp; Design System Reference · macOS 13+ &amp; iOS 26 Liquid Glass</p>
     </div>
    </div>
@@ -288,7 +288,7 @@ function IPadStoreMockup(){
   <img src={altitude} alt="" className="ab-bg iphone-bg"/>
   <div className="iphone-scrim"/>
   <div className="ipad-head">
-   <div className="store-brand ipad-brand"><img src={icon} alt=""/><span>Peakdial</span></div>
+   <div className="store-brand ipad-brand"><img src={icon} alt=""/><span>PeakMaxx</span></div>
    <h1>{spec.headline.split('\n').map((line,i)=><span key={i}>{line}{i===0&&<br/>}</span>)}</h1>
    <p>{spec.sub}</p>
    <div className="store-tiers ipad-tiers">
@@ -304,7 +304,7 @@ function IPadStoreMockup(){
       <span className="ipad-status-right"><WifiHigh weight="bold"/><BatteryFull weight="fill"/><span>100%</span></span>
      </div>
      <div className="ipad-app-top">
-      <div className="ipad-app-brand"><img src={icon} alt=""/><span>Peakdial</span></div>
+      <div className="ipad-app-brand"><img src={icon} alt=""/><span>PeakMaxx</span></div>
       <div className="ipad-source-pill">iPad Pro · Live telemetry</div>
      </div>
      <div className="ipad-hud-stage">

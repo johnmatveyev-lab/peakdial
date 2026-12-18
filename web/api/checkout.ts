@@ -84,7 +84,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
 
   const origin =
     (req.headers.origin as string) ||
-    `https://${req.headers.host || 'peakdial.vercel.app'}`;
+    `https://${req.headers.host || 'peakmaxx.vercel.app'}`;
 
   const params = new URLSearchParams();
   params.set('mode', tier.mode);

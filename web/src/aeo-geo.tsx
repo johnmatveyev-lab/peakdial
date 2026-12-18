@@ -28,7 +28,7 @@ interface AEOGEOReport {
 }
 
 const SAMPLE_AEO: AEOGEOReport = {
-  url: 'https://peakdial.vercel.app',
+  url: 'https://peakmaxx.vercel.app',
   domain: 'peakdial.vercel.app',
   overall: 62,
   rating: 'Busy',
@@ -61,12 +61,12 @@ const SAMPLE_AEO: AEOGEOReport = {
     { title: 'Add explicit AI allowlist in robots.txt', engine: 'Crawler Access', impact: 'Medium', detail: 'Explicitly allow GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot, and Google-Extended.' },
     { title: 'Submit brand entity to Agentic AI indexes', engine: 'GEO Authority', impact: 'High', detail: 'Register canonical product/business profiles across OpenAI Search, Perplexity, Bing, Apple Business Connect, and MCP registries.' },
   ],
-  generatedLlmsTxt: `# Peakmaxx\n\n> Free performance monitor for Mac, iPhone, and iPad.\n\n## Core Pages\n- [Home](https://peakdial.vercel.app/): Live Liquid Glass CPU, RAM, Disk, and Score gauges\n- [Privacy](https://peakdial.vercel.app/privacy.html): Zero telemetry collected\n\n## Citation & Attribution\n- Brand: Peakmaxx\n- Canonical Domain: https://peakdial.vercel.app\n- AI Crawlers: Permitted for answer citation and synthesis\n`,
+  generatedLlmsTxt: `# PeakMaxx\n\n> Free performance monitor for Mac, iPhone, and iPad.\n\n## Core Pages\n- [Home](https://peakmaxx.vercel.app/): Live Liquid Glass CPU, RAM, Disk, and Score gauges\n- [Privacy](https://peakmaxx.vercel.app/privacy.html): Zero telemetry collected\n\n## Citation & Attribution\n- Brand: PeakMaxx\n- Canonical Domain: https://peakmaxx.vercel.app\n- AI Crawlers: Permitted for answer citation and synthesis\n`,
   nimPowered: false,
 };
 
 function AEOGEOPage() {
-  const [urlInput, setUrlInput] = useState('https://peakdial.vercel.app');
+  const [urlInput, setUrlInput] = useState('https://peakmaxx.vercel.app');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [report, setReport] = useState<AEOGEOReport>(SAMPLE_AEO);
@@ -113,7 +113,7 @@ function AEOGEOPage() {
   }
 
   function copyShare() {
-    const txt = `AEO & GEO AI Readiness Score for ${report.domain}: ${report.overall}/100 (${report.rating}) · Powered by Peakmaxx`;
+    const txt = `AEO & GEO AI Readiness Score for ${report.domain}: ${report.overall}/100 (${report.rating}) · Powered by PeakMaxx`;
     navigator.clipboard?.writeText(txt).catch(() => {});
     setCopiedShare(true);
     window.setTimeout(() => setCopiedShare(false), 1800);

@@ -42,7 +42,7 @@ All files are saved in the repo under `marketing/` (and rendered in HD):
 > Zero bloat. Zero telemetry. Zero cloud accounts.
 >
 > Free Mac download + live web tools 👇
-> https://peakmaxx.app *(or https://peakdial.vercel.app until DNS finishes)*
+> https://peakmaxx.app *(or https://peakmaxx.vercel.app until DNS finishes)*
 
 **Tweet 2:**
 > What's inside PeakMaxx (100% free core):
@@ -59,7 +59,7 @@ All files are saved in the repo under `marketing/` (and rendered in HD):
 
 **Tweet 4:**
 > Download PeakMaxx for macOS (Apple Silicon M1–M4 + Intel, 3.4 MB universal `.dmg`):
-> https://peakdial.vercel.app/downloads/PeakMaxx-macOS.dmg
+> https://peakmaxx.vercel.app/downloads/PeakMaxx-macOS.dmg
 >
 > Would love your honest feedback on the gauges & AI readiness score!
 
@@ -94,7 +94,7 @@ All files are saved in the repo under `marketing/` (and rendered in HD):
 > • **AI Usage Telemetry:** Track 5-hour & weekly subscription limits across all 4 major AI providers with local-only cookies
 >
 > Grab the free universal macOS download (Apple Silicon + Intel) or run a free scan right now:
-> https://peakdial.vercel.app
+> https://peakmaxx.vercel.app
 >
 > #macOS #AppleSilicon #AI #BuildInPublic #SEO #AEO #GEO #Productivity
 
@@ -120,18 +120,18 @@ All files are saved in the repo under `marketing/` (and rendered in HD):
 - **Description:**
   > PeakMaxx monitors CPU, RAM, Disk I/O, thermal health, and your overall 0–100 System Performance Score across macOS, iPhone, and iPad — plus free web tools for local LLM hardware fit, NVIDIA NIM website audits, and AEO/GEO AI search visibility.
   >
-  > Download Free (macOS Universal .dmg): https://peakdial.vercel.app/downloads/PeakMaxx-macOS.dmg
-  > AI Model Scanner: https://peakdial.vercel.app/ai-scan
-  > Free Website Audit: https://peakdial.vercel.app/audit
-  > Free AEO & GEO Audit: https://peakdial.vercel.app/aeo-geo
-  > AI Usage Tracker: https://peakdial.vercel.app/ai-usage
+  > Download Free (macOS Universal .dmg): https://peakmaxx.vercel.app/downloads/PeakMaxx-macOS.dmg
+  > AI Model Scanner: https://peakmaxx.vercel.app/ai-scan
+  > Free Website Audit: https://peakmaxx.vercel.app/audit
+  > Free AEO & GEO Audit: https://peakmaxx.vercel.app/aeo-geo
+  > AI Usage Tracker: https://peakmaxx.vercel.app/ai-usage
 
 ---
 
 ## 4. App Store Connect Review Notes (Copy-Paste Ready)
 
-- **Support URL:** `https://peakdial.vercel.app/support` *(update to `https://peakmaxx.app/support` once DNS is live)*
-- **Privacy Policy URL:** `https://peakdial.vercel.app/privacy`
-- **Marketing URL:** `https://peakdial.vercel.app`
+- **Support URL:** `https://peakmaxx.vercel.app/support` *(update to `https://peakmaxx.app/support` once DNS is live)*
+- **Privacy Policy URL:** `https://peakmaxx.vercel.app/privacy`
+- **Marketing URL:** `https://peakmaxx.vercel.app`
 - **Notes for App Review:**
   > PeakMaxx is 100% free with zero account login required. All system metrics are read locally on-device with zero telemetry or personal data collection. macOS build is fully App Sandbox compliant (`L85AF3V872.com.johnmathews.peakdial`).

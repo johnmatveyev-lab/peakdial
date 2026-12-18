@@ -27,7 +27,7 @@ enum SpeedRating: String {
     case busy = "Busy"
     case slow = "Slow"
 
-    // Exact hex parity with Peakmaxx DESIGN.md:
+    // Exact hex parity with PeakMaxx DESIGN.md:
     // Peak #27E2A0, Good #FFDA34, Busy #FF993A, Slow #FF606B
     var color: NSColor {
         switch self {
@@ -646,7 +646,7 @@ final class SpeedometerView: NSView {
         return f
     }()
 
-    // Exact Peakmaxx DESIGN.md surface colors
+    // Exact PeakMaxx DESIGN.md surface colors
     private let textPrimary = NSColor(calibratedRed: 0.973, green: 0.980, blue: 1.000, alpha: 1.0) // #F8FAFF
     private let textMuted = NSColor(calibratedRed: 0.820, green: 0.863, blue: 0.929, alpha: 1.0)   // #D1DCED
     private let borderSpecular = NSColor(calibratedRed: 0.808, green: 0.875, blue: 1.000, alpha: 1.0) // #CEDFFF
@@ -1826,7 +1826,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let appItem = NSMenuItem()
         mainMenu.addItem(appItem)
         let appMenu = NSMenu()
-        appMenu.addItem(NSMenuItem(title: "About Peakmaxx", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: ""))
+        appMenu.addItem(NSMenuItem(title: "About PeakMaxx", action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: ""))
         appMenu.addItem(.separator())
         let showItem = NSMenuItem(title: "Open System Performance", action: #selector(menuOpenOverview), keyEquivalent: "o")
         showItem.target = self
@@ -1841,7 +1841,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         usageMenuItem.target = self
         appMenu.addItem(usageMenuItem)
         appMenu.addItem(.separator())
-        appMenu.addItem(NSMenuItem(title: "Quit Peakmaxx", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
+        appMenu.addItem(NSMenuItem(title: "Quit PeakMaxx", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"))
         appItem.submenu = appMenu
         NSApp.mainMenu = mainMenu
     }
@@ -2062,7 +2062,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         hideItem.target = self
         menu.addItem(hideItem)
 
-        let quitItem = NSMenuItem(title: "Quit Peakmaxx", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
+        let quitItem = NSMenuItem(title: "Quit PeakMaxx", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
         menu.addItem(quitItem)
         return menu
     }
@@ -2137,7 +2137,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         menu.addItem(supportMenuItem)
 
         menu.addItem(.separator())
-        let quitItem = NSMenuItem(title: "Quit Peakmaxx", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let quitItem = NSMenuItem(title: "Quit PeakMaxx", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         menu.addItem(quitItem)
 
         statusItem.menu = menu
@@ -2444,7 +2444,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 }
 
-// MARK: - Peakmaxx Pro: Native AI Model Advisor (StoreKit 2 Upsell)
+// MARK: - PeakMaxx Pro: Native AI Model Advisor (StoreKit 2 Upsell)
 
 struct LocalAIModelSpec {
     let id: String
@@ -2506,7 +2506,7 @@ final class ProEntitlementManager {
                     let products = try await Product.products(for: [Self.productID])
                     guard let product = products.first else {
                         await MainActor.run {
-                            completion(false, "Peakmaxx Pro IAP (\(Self.productID)) is ready — configure pricing in App Store Connect to enable live checkout.")
+                            completion(false, "PeakMaxx Pro IAP (\(Self.productID)) is ready — configure pricing in App Store Connect to enable live checkout.")
                         }
                         return
                     }
@@ -2516,7 +2516,7 @@ final class ProEntitlementManager {
                         if case .verified(let tx) = verification {
                             await tx.finish()
                             self.isProUnlocked = true
-                            await MainActor.run { completion(true, "Peakmaxx Pro unlocked!") }
+                            await MainActor.run { completion(true, "PeakMaxx Pro unlocked!") }
                         } else {
                             await MainActor.run { completion(false, "Could not verify App Store receipt.") }
                         }
@@ -2539,7 +2539,7 @@ final class ProEntitlementManager {
             Task {
                 try? await AppStore.sync()
                 self.refreshEntitlements { unlocked, _ in
-                    completion(unlocked, unlocked ? "Peakmaxx Pro restored!" : "No prior Peakmaxx Pro purchase found.")
+                    completion(unlocked, unlocked ? "PeakMaxx Pro restored!" : "No prior PeakMaxx Pro purchase found.")
                 }
             }
         }
@@ -2624,7 +2624,7 @@ final class AIAdvisorPanelController: NSObject {
                 backing: .buffered,
                 defer: false
             )
-            win.title = "Peakmaxx AI Model Advisor"
+            win.title = "PeakMaxx AI Model Advisor"
             win.isFloatingPanel = true
             win.level = .floating
             win.center()
@@ -2666,7 +2666,7 @@ final class AIAdvisorPanelController: NSObject {
         stack.addArrangedSubview(topPick)
 
         if !unlocked {
-            let upsell = NSTextField(wrappingLabelWithString: "Upgrade to Peakmaxx Pro (\(price)) to unlock the full task-by-task local AI model matrix (Coding, Reasoning, Everyday, Vision, Ultra-Fast), exact tok/s estimates, and one-click Ollama install commands.")
+            let upsell = NSTextField(wrappingLabelWithString: "Upgrade to PeakMaxx Pro (\(price)) to unlock the full task-by-task local AI model matrix (Coding, Reasoning, Everyday, Vision, Ultra-Fast), exact tok/s estimates, and one-click Ollama install commands.")
             upsell.font = .systemFont(ofSize: 13)
             upsell.textColor = NSColor(calibratedWhite: 0.9, alpha: 1)
             stack.addArrangedSubview(upsell)
@@ -2675,7 +2675,7 @@ final class AIAdvisorPanelController: NSObject {
             btnRow.orientation = .horizontal
             btnRow.spacing = 10
 
-            let buyBtn = NSButton(title: "Unlock Peakmaxx Pro (\(price))", target: self, action: #selector(buyProTapped))
+            let buyBtn = NSButton(title: "Unlock PeakMaxx Pro (\(price))", target: self, action: #selector(buyProTapped))
             buyBtn.bezelStyle = .rounded
             btnRow.addArrangedSubview(buyBtn)
 
@@ -2689,7 +2689,7 @@ final class AIAdvisorPanelController: NSObject {
 
             stack.addArrangedSubview(btnRow)
         } else {
-            let sub = NSTextField(labelWithString: "Peakmaxx Pro Unlocked — Best Local Models by Task:")
+            let sub = NSTextField(labelWithString: "PeakMaxx Pro Unlocked — Best Local Models by Task:")
             sub.font = .systemFont(ofSize: 13.5, weight: .bold)
             sub.textColor = .white
             stack.addArrangedSubview(sub)
@@ -2726,7 +2726,7 @@ final class AIAdvisorPanelController: NSObject {
                 self?.rebuildAndShow()
             } else {
                 let alert = NSAlert()
-                alert.messageText = "Peakmaxx Pro"
+                alert.messageText = "PeakMaxx Pro"
                 alert.informativeText = msg
                 alert.runModal()
             }
