@@ -25,7 +25,7 @@ export const TIER_STOPS:TierStop[]=[
   score:100,
   workload:'At rest',
   headline:'Full headroom across every core.',
-  detail:'CPU, memory, and storage stay wide open. Peakdial stays quiet in its four-gauge strip until load climbs.',
+  detail:'CPU, memory, and storage stay wide open. PeakMaxx stays quiet in its four-gauge strip until load climbs.',
   cpu:'8% CPU',
   ram:'19.5 GB free',
   disk:'340 GB SSD',

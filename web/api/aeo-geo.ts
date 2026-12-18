@@ -194,7 +194,7 @@ export default async function handler(req: IncomingMessage, res: ServerResponse)
               {
                 role: 'system',
                 content:
-                  'You are an AEO (Agent Engine Optimization) and GEO (Generative Engine Optimization) specialist. Reply with ONLY valid raw JSON (no markdown fences, no prose): {"summary":"1-2 sentence executive verdict","actions":[{"title":"short fix","engine":"ChatGPT|Claude|Perplexity|Gemini|All AI Engines","impact":"High|Medium","detail":"1-sentence concrete action"}]} with 4-5 actions grounded in the scan data.',
+                  'You are an AEO (Answer Engine Optimization) and GEO (Generative Engine Optimization — AI search visibility, NEVER geography) specialist. Reply with ONLY valid raw JSON (no markdown fences, no prose): {"summary":"1-2 sentence executive verdict","actions":[{"title":"short fix","engine":"ChatGPT|Claude|Perplexity|Gemini|All AI Engines","impact":"High|Medium","detail":"1-sentence concrete action"}]} with 4-5 actions grounded in the scan data.',
               },
               {
                 role: 'user',

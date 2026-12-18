@@ -61,8 +61,8 @@ header{padding-top:clamp(16px,1.9vw,28px);padding-bottom:clamp(10px,1.2vw,18px);
 .brand{font-size:clamp(21px,1.65vw,27px);letter-spacing:-.035em;line-height:1.1;font-weight:720;gap:.45em;text-shadow:0 1px 12px rgba(4,16,38,.48)}
 .brand img,.stage-bar img{border-radius:24%;height:auto;box-shadow:inset 0 1px 2px #d3ecffab,0 3px 8px #09162c52;outline:1px solid #ebfbff70;outline-offset:-1px}
 .brand img{width:1.5em}
-.nav-links{display:flex;align-items:center;gap:clamp(6px,1.1vw,18px);font-size:clamp(14px,1.02vw,16px);font-weight:540}
-.nav-links a{padding:7px 13px;border-radius:999px;color:#dbe9fa;transition:background-color .18s var(--ease),color .18s var(--ease)}
+.nav-links{display:flex;align-items:center;gap:clamp(4px,.8vw,14px);font-size:clamp(13px,.96vw,15px);font-weight:540;flex-wrap:nowrap}
+.nav-links a{padding:7px 11px;border-radius:999px;color:#dbe9fa;white-space:nowrap;transition:background-color .18s var(--ease),color .18s var(--ease)}
 .nav-links a:hover{color:#ffffff;background:rgba(255,255,255,.10)}
 .nav-links a.nav-active{color:#ffffff;background:rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
 .nav-actions{display:flex;align-items:center;gap:8px;flex:none}
