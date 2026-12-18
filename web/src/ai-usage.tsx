@@ -7,7 +7,7 @@ import { SiteNav, SiteFooter, useAlpineParallax } from './SiteChrome';
 import './ai-usage.css';
 
 interface ProviderUsage {
-  id: 'anthropic' | 'openai' | 'grok' | 'gemini';
+  id: 'anthropic' | 'openai' | 'grok' | 'gemini' | 'ollama';
   name: string;
   plan: string;
   fiveHourPct: number;
@@ -67,6 +67,18 @@ const PROVIDERS: ProviderUsage[] = [
     tokensToday: '2.15M tokens',
     bestFor: '1M-token context & multimodal',
     status: 'Good',
+  },
+  {
+    id: 'ollama',
+    name: 'Ollama (Local)',
+    plan: 'Local · $0/token',
+    fiveHourPct: 12,
+    fiveHourReset: 'No rate limits',
+    weeklyPct: 0,
+    weeklyReset: 'Offline · Private',
+    tokensToday: 'localhost:11434',
+    bestFor: 'Private offline LLMs & instant drafts',
+    status: 'Peak',
   },
 ];
 
@@ -158,7 +170,7 @@ function AIUsagePage() {
                   <strong>Live Subscription Limits</strong>
                   <div className="usage-hud-sub">Click any provider to inspect window &amp; token stats</div>
                 </div>
-                <span className="scan-pill" style={{ color: '#27E2A0' }}>4 Connected</span>
+                <span className="scan-pill" style={{ color: '#27E2A0' }}>5 Providers · Isolated</span>
               </div>
 
               <div className="provider-grid">
