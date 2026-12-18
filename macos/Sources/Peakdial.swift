@@ -3378,6 +3378,61 @@ final class AIUsageTrackerPanelController: NSObject, NSWindowDelegate {
         }
     }
 
+    private func savedUsedPct(for provider: AIProvider) -> Int {
+        return max(0, min(100, UserDefaults.standard.integer(forKey: "peakmaxx.usedPct.\(provider.shortName)")))
+    }
+
+    private func savedResetNote(for provider: AIProvider) -> String? {
+        let s = UserDefaults.standard.string(forKey: "peakmaxx.resetNote.\(provider.shortName)")
+        return (s?.isEmpty == false) ? s : nil
+    }
+
+    private func scrapeLiveQuota(from webView: WKWebView, for provider: AIProvider) {
+        let js = """
+        (() => {
+          const text = (document.body && document.body.innerText) ? document.body.innerText : '';
+          let used = null;
+          let reset = '';
+          const remMatch = text.match(/(\\d{1,3})\\s*%\\s*(?:left|remaining)/i);
+          const usedMatch = text.match(/(\\d{1,3})\\s*%\\s*(?:used|of\\s+(?:your\\s+)?limit|limit\\s+used|consumed)/i);
+          if (remMatch) used = Math.max(0, Math.min(100, 100 - parseInt(remMatch[1], 10)));
+          else if (usedMatch) used = Math.max(0, Math.min(100, parseInt(usedMatch[1], 10)));
+          if (used === null) {
+            const aria = [...document.querySelectorAll('[role="progressbar"]')].map(el => el.getAttribute('aria-valuenow')).find(Boolean);
+            if (aria && !isNaN(Number(aria))) used = Math.max(0, Math.min(100, Math.round(Number(aria))));
+          }
+          const rMatch = text.match(/resets?\\s+(?:in\\s+)?([0-9]+\\s*[dhm](?:\\s*[0-9]+\\s*[hm])?|[A-Za-z]{3,9}\\s+[0-9]{1,2}(?:\\s+at\\s+[0-9:]+\\s*[AP]M)?)/i);
+          if (rMatch) reset = 'Resets ' + rMatch[1].trim();
+          return { used, reset };
+        })()
+        """
+        webView.evaluateJavaScript(js) { [weak self] result, _ in
+            guard let self = self,
+                  let dict = result as? [String: Any] else { return }
+            var changed = false
+            if let num = dict["used"] as? NSNumber {
+                let pct = max(0, min(100, num.intValue))
+                UserDefaults.standard.set(pct, forKey: "peakmaxx.usedPct.\(provider.shortName)")
+                changed = true
+            }
+            if let r = dict["reset"] as? String, !r.isEmpty {
+                UserDefaults.standard.set(r, forKey: "peakmaxx.resetNote.\(provider.shortName)")
+                changed = true
+            }
+            if changed {
+                self.refreshCookieState(for: provider) { st in
+                    DispatchQueue.main.async {
+                        self.statuses[provider] = st
+                        self.onStatusesChanged?(AIProvider.allCases.compactMap { self.statuses[$0] })
+                        if self.panel?.isVisible == true {
+                            self.rebuildAndShow()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     private func ensurePolling() {
         guard pollTimer == nil else { return }
         pollTimer = Timer.scheduledTimer(withTimeInterval: 2.0, repeats: true) { [weak self] _ in
@@ -3387,13 +3442,16 @@ final class AIUsageTrackerPanelController: NSObject, NSWindowDelegate {
                 self.pollTimer = nil
                 return
             }
-            for provider in Array(self.loginPanels.keys) {
+            for (provider, win) in Array(self.loginPanels) {
                 let wasConnected = self.statuses[provider]?.connected == true
                 self.refreshCookieState(for: provider) { st in
                     DispatchQueue.main.async {
                         self.statuses[provider] = st
                         if !wasConnected && st.connected {
                             self.notifyConnected(provider)
+                        }
+                        if st.connected, let wv = win.contentView as? WKWebView {
+                            self.scrapeLiveQuota(from: wv, for: provider)
                         }
                     }
                 }
@@ -3428,20 +3486,23 @@ final class AIUsageTrackerPanelController: NSObject, NSWindowDelegate {
     }
 
     private func refreshCookieState(for provider: AIProvider, completion: @escaping (AIProviderStatus) -> Void) {
-        provider.dataStore().httpCookieStore.getAllCookies { cookies in
+        provider.dataStore().httpCookieStore.getAllCookies { [weak self] cookies in
             let authCookies = cookies.filter { provider.matchesAuthCookie($0) }
             if !authCookies.isEmpty {
                 provider.persistCookies(from: cookies)
             }
             let connected = !authCookies.isEmpty
+            let usedPct = connected ? (self?.savedUsedPct(for: provider) ?? 0) : 0
+            let remPct = max(0, 100 - usedPct)
+            let resetNote = connected ? (self?.savedResetNote(for: provider) ?? "Open to sync live limit") : nil
             let status = AIProviderStatus(
                 provider: provider,
                 connected: connected,
-                fiveHourUsedPct: 0,
+                fiveHourUsedPct: usedPct,
                 weeklyUsedPct: 0,
-                detailLine: connected ? "Isolated session active" : "Not signed in",
+                detailLine: connected ? "\(remPct)% remaining  ·  Isolated session active" : "Not signed in",
                 secondaryLine: connected
-                    ? "\(authCookies.count) verified auth cookie\(authCookies.count == 1 ? "" : "s") · Saved locally"
+                    ? "\(resetNote ?? "Saved locally") · \(authCookies.count) auth cookie\(authCookies.count == 1 ? "" : "s")"
                     : "Click Connect to sign in with an isolated WebKit store"
             )
             completion(status)
@@ -3813,7 +3874,7 @@ final class AIUsageTrackerPanelController: NSObject, NSWindowDelegate {
         bar.translatesAutoresizingMaskIntoConstraints = false
         bar.tintColor = st.connected ? provider.accentColor : NSColor(calibratedWhite: 0.45, alpha: 0.35)
         bar.fraction = st.connected
-            ? (provider.isLocal ? max(0.12, CGFloat(st.fiveHourUsedPct) / 100.0) : 0.08)
+            ? (provider.isLocal ? max(0.12, CGFloat(st.fiveHourUsedPct) / 100.0) : max(0.06, CGFloat(max(0, 100 - st.fiveHourUsedPct)) / 100.0))
             : 0
         bar.heightAnchor.constraint(equalToConstant: 4).isActive = true
         info.addArrangedSubview(bar)
@@ -3890,6 +3951,8 @@ final class AIUsageTrackerPanelController: NSObject, NSWindowDelegate {
 
         let store = provider.dataStore()
         provider.clearPersistedCookies()
+        UserDefaults.standard.removeObject(forKey: "peakmaxx.usedPct.\(provider.shortName)")
+        UserDefaults.standard.removeObject(forKey: "peakmaxx.resetNote.\(provider.shortName)")
         let allTypes = WKWebsiteDataStore.allWebsiteDataTypes()
         store.removeData(ofTypes: allTypes, modifiedSince: .distantPast) { [weak self] in
             self?.toastMessage = "✓ \(provider.rawValue) signed out — isolated cookies cleared."
